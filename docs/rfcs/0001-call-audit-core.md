@@ -35,10 +35,14 @@ The brief refers to operating constraints but gives no figures. Until the contac
 ## Design
 
 ```text
-client -> nginx -> api (axum) -> Postgres (calls, audits, outbox)
-                            \-> Redis Stream "audit.jobs"
+client -> Cloudflare proxy -> nginx (gateway) -> api (axum) -> Postgres (calls, audits)
+                                                         \-> Redis Stream "audit.jobs"
 worker (tokio, consumer group) -> LLM API -> validate -> Postgres
 ```
+
+nginx is the fixed edge in the brief and acts as the API gateway: TLS from the Cloudflare origin certificate, routing by path (`/api/` to the API service, room for more services later), request size limit, rate limit per client and access logs. A separate gateway product is not added: with one backend service it adds a moving part without a benefit. Authentication stays in the API service.
+
+Transcript source: in production, transcripts come from the contact centre platform (recording, then speech to text) and are kept in its storage or an object store. The brief asks for upload through the API, so the system ingests a JSON file in the format of `docs/qa-policy.md`. The ingestion path is the same for a later connector that pulls from the platform or receives its webhook: the connector would call the same upload logic, so idempotency already covers repeated deliveries. The transcript is stored in Postgres as `jsonb` because the worker audits it and the evidence turns are shown against it.
 
 Data model:
 
@@ -83,4 +87,4 @@ b001: everything (API, worker, evaluation, deployment, documents).
 
 ## Out of Scope
 
-Analytics in ClickHouse, the web app, the deployment pipeline and the operations metrics (parts 3, 4, 6 and 7) are left out to meet the Core level within the window. Audio upload and the question box are also out. A basic `/health` endpoint and structured logs are kept, because the runbook needs them.
+Analytics in ClickHouse, the web app and the operations metrics (parts 3, 4 and 7) are left out to meet the Core level within the window. Audio upload and the question box are also out. A basic `/health` endpoint and structured logs are kept, because the runbook needs them. A manual deployment pipeline (GitHub Actions, `workflow_dispatch` only) is planned. A connector that pulls transcripts from a contact centre platform is out of scope; the upload path is built so that one can be added.
