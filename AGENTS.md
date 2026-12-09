@@ -44,7 +44,7 @@ feat(api): accept call uploads
 
 Types: `feat`, `fix`, `test`, `docs`, `refactor`, `chore`, `ci`. Scopes: `api`, `worker`, `shared`, `evals`, `infra`, `docs`, `rfc`, `adr`.
 
-No co-author or attribution lines in commits.
+Write commit messages the way a person would: plain words, short lines, saying what changed and why it matters. No filler, no marketing words, no long dashes (use a colon, a comma or a new line). No co-author or attribution lines in commits.
 
 ## Code Rules
 
