@@ -123,6 +123,28 @@ impl TryFrom<AuditDbRow> for AuditRow {
     }
 }
 
+pub async fn insert_held_call(
+    pool: &PgPool,
+    call_id: Option<&str>,
+    reason: &str,
+    payload: serde_json::Value,
+) -> Result<Uuid> {
+    let row: (Uuid,) = sqlx::query_as(
+        r#"
+        INSERT INTO held_calls (call_id, reason, payload)
+        VALUES ($1, $2, $3)
+        RETURNING id
+        "#,
+    )
+    .bind(call_id)
+    .bind(reason)
+    .bind(payload)
+    .fetch_one(pool)
+    .await
+    .context("insert held call")?;
+    Ok(row.0)
+}
+
 pub async fn insert_call(pool: &PgPool, call: &Call, content_hash: &str) -> Result<CallRow> {
     let language = match call.language {
         shared::Language::En => "en",
@@ -353,5 +375,27 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(count.0, 6);
+    }
+
+    #[tokio::test]
+    async fn insert_held_record_with_reason() {
+        let Some(pool) = pool().await else {
+            eprintln!("skip: DATABASE_URL not set");
+            return;
+        };
+        let id = insert_held_call(
+            &pool,
+            Some("C012"),
+            "speaker is not agent or customer",
+            serde_json::json!({"call_id": "C012"}),
+        )
+        .await
+        .unwrap();
+        let row: (String,) = sqlx::query_as("SELECT reason FROM held_calls WHERE id = $1")
+            .bind(id)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(row.0, "speaker is not agent or customer");
     }
 }
