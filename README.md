@@ -1,0 +1,44 @@
+# Call Audit Build Sprint
+
+Build an AI system that audits customer care calls for Tarango Net, a fictional broadband provider, and run it on a real server. One person builds alone, in a private copy of this repository, for a fixed window. This repository holds the brief, the client's material, the templates and the submission rules.
+
+Do not fork this repository. Create a private copy from it as [SUBMISSION.md](docs/SUBMISSION.md) describes.
+
+## Contents
+
+| Path | Purpose |
+|---|---|
+| [docs/BRIEF.md](docs/BRIEF.md) | The task: scope, stack, language choice, operating constraints, method and deliverables |
+| [docs/SUBMISSION.md](docs/SUBMISSION.md) | Your private copy, secrets, how to submit and the checklist |
+| [docs/qa-policy.md](docs/qa-policy.md) | The quality checklist, policy versions, service policy and transcript format |
+| [docs/client-notes.md](docs/client-notes.md) | Notes from the client's IT team |
+| [data/](data/) | A call export from the client's call system and the client's labels for six calls |
+| [prototype/](prototype/) | A script from the client's IT team |
+| [templates/](templates/) | Templates for the RFC, decision records, AI log and submission note |
+
+## Status of the Material
+
+Everything in `docs/client-notes.md`, `data/` and `prototype/` comes from the client as received. None of it has been checked. It may contain errors, gaps and statements that conflict with each other or with the brief.
+
+Check the material before you rely on it. Report each issue you find in your submission note with the evidence and how you settled it: a question to the contact, or a stated assumption. Do not edit the provided files.
+
+## Your Solution
+
+Feel free to improvise. Within the stack and the operating constraints in the brief, the design is yours: architecture, libraries, data model, prompts, tests and tools. Choose the solution you are comfortable with and can defend. Explain it in your RFC and ADRs, and be ready to walk through it in the live session.
+
+## Start Here
+
+1. Read [docs/BRIEF.md](docs/BRIEF.md) and [docs/SUBMISSION.md](docs/SUBMISSION.md).
+2. Select **Use this template** and create a private repository under your own account.
+3. Add the reviewer account `johnefemer` to your repository with read access.
+4. Clone your repository and work on `main`.
+
+## Rules in Short
+
+- Work in your private copy. Do not fork this repository and do not publish your work.
+- Submit by replying to your invitation with your repository link and final commit hash.
+- No credentials, keys, tokens or server addresses in any commit.
+- No real personal data.
+- Questions go to the contact named in your invitation. Do not use public issues for questions about access or credentials.
+
+The task content is provided for this build only.

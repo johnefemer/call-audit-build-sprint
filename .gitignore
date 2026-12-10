@@ -1,0 +1,30 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# Rust
+target/
+
+# Node
+node_modules/
+dist/
+build/
+.next/
+
+# Python
+__pycache__/
+.venv/
+
+# Editors and operating system
+.idea/
+.vscode/
+.DS_Store
+
+# Logs and local data
+*.log
+data/local/
