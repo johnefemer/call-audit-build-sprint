@@ -2,8 +2,10 @@
 
 pub mod audit;
 pub mod transcript;
+pub mod validate_audit;
 pub mod validate_transcript;
 
 pub use audit::{audit_result_json_schema, AuditResult, ChecklistItem, ItemResult, Verdict};
 pub use transcript::{parse_call, parse_calls, Call, Language, Speaker, Turn};
+pub use validate_audit::validate_audit_result;
 pub use validate_transcript::{validate_call, FieldError, MAX_TURNS};
