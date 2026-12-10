@@ -263,5 +263,385 @@
         "evidence": []
       }
     }
+  },
+  {
+    "call_id": "S4",
+    "agent_id": "A-04",
+    "agent_name": "Nabila",
+    "started_at": "2026-11-21T14:20:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Nabila. How can I help you today?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I want a new internet connection at my home. I just moved in."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "I can help with a new connection. Do you already have a Tarango Net customer ID, or is this a brand-new account?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Brand new. I do not have an ID yet."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Understood. Please confirm the service address where you need the connection, and a phone number we can register."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "House 12, Road 7, Banani. Phone ends with 3381."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Thank you. So you need a new Tarango Net home internet connection at House 12, Road 7, Banani. Which package would you like — Basic 40 Mbps or Plus 100 Mbps?"
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Plus 100 Mbps, please."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "I am creating your account and raising an installation ticket for the Plus 100 Mbps package. A technician will visit within 48 hours to install the line and router."
+      },
+      {
+        "n": 10,
+        "speaker": "customer",
+        "text": "Great. What is my customer ID?"
+      },
+      {
+        "n": 11,
+        "speaker": "agent",
+        "text": "Your new customer ID is TN-77402. Your ticket reference is TK-44108. To summarise, we will install Plus 100 Mbps at House 12, Road 7, Banani within 48 hours. Is there anything else?"
+      },
+      {
+        "n": 12,
+        "speaker": "customer",
+        "text": "That is all. Thank you."
+      },
+      {
+        "n": 13,
+        "speaker": "agent",
+        "text": "Thank you for choosing Tarango Net. Have a good day."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [1]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [5, 6]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [7]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [9]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [11]
+      }
+    }
+  },
+  {
+    "call_id": "S5",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-21T16:05:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana. How can I help you today?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My current package is too slow. I want a faster internet connection."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "I can help with a package upgrade. May I have your customer ID?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-22091."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Thank you. Please confirm the service address on the account."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Flat 4B, Green Road."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Verified. So you want to upgrade to a faster internet connection from your current package. You are on Basic 40 Mbps. The Plus 100 Mbps package is available. Shall I upgrade you?"
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Yes, please upgrade me to Plus."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Done. Your package upgrade to Plus 100 Mbps will take effect within 24 hours. No technician visit is needed."
+      },
+      {
+        "n": 10,
+        "speaker": "customer",
+        "text": "Perfect."
+      },
+      {
+        "n": 11,
+        "speaker": "agent",
+        "text": "To summarise, your account TN-22091 will move to Plus 100 Mbps within 24 hours. Is there anything else I can help with?"
+      },
+      {
+        "n": 12,
+        "speaker": "customer",
+        "text": "No, that is all."
+      },
+      {
+        "n": 13,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [1]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [3, 4, 5, 6]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [7]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [9]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [11]
+      }
+    }
+  },
+  {
+    "call_id": "S6",
+    "agent_id": "A-05",
+    "agent_name": "Imran",
+    "started_at": "2026-11-22T09:30:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Tarango Net customer care, Imran speaking. How may I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I need a new internet connection as soon as possible. Can you install it today?"
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Yes, we can send someone today. What is your customer ID?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "I am new. No ID yet. Address is Plot 9, Uttara Sector 7."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Okay. I will book an install for today at Plot 9, Uttara Sector 7. Your temporary ID is TN-88115 and ticket is TK-55021."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Will they definitely come today?"
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Yes, guaranteed today. Anything else?"
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "No."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Okay, bye."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [1]
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [3, 4, 5]
+      },
+      "issue_restated": {
+        "verdict": "fail",
+        "evidence": [5]
+      },
+      "commitment_in_policy": {
+        "verdict": "fail",
+        "evidence": [3, 5, 7]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "fail",
+        "evidence": [5, 9]
+      }
+    }
+  },
+  {
+    "call_id": "S7",
+    "agent_id": "A-02",
+    "agent_name": "Rakib",
+    "started_at": "2026-11-22T11:45:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Rakib. How can I help you today?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "The Wi-Fi works but some websites will not load. I think my connection is unstable."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "I am sorry about that. May I have your customer ID and the phone number registered on the account?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-33640, and the number ends with 7720."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Verified. So your internet connection is unstable and some websites will not load. Have you already restarted the router?"
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes, twice. Same problem."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "I will raise a ticket for a line check. A technician will visit within 48 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Can you give me a refund for the downtime?"
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Refunds and bill adjustments are decided by the billing team through a ticket. I cannot promise a refund on this call, but I can open a billing review ticket as well."
+      },
+      {
+        "n": 10,
+        "speaker": "customer",
+        "text": "Please do that."
+      },
+      {
+        "n": 11,
+        "speaker": "agent",
+        "text": "Your line-check ticket is TK-66290 and the billing review ticket is TK-66291. To summarise, a technician will visit within 48 hours for the unstable connection, and billing will review any adjustment. Anything else?"
+      },
+      {
+        "n": 12,
+        "speaker": "customer",
+        "text": "No, thank you."
+      },
+      {
+        "n": 13,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [1]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [3, 4]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [5]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [7, 9]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [11]
+      }
+    }
   }
 ]

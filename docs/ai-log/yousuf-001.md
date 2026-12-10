@@ -1,0 +1,35 @@
+# AI Log
+
+Branch code: `yousuf-001`
+
+## Tools
+
+- Cursor (Composer / agent): scaffold, Rust API/worker, React web, infra, docs.
+- Used for greenfield implementation under the fixed stack; human review via tests, evals, and manual checks.
+
+## Instruction File
+
+- `AGENTS.md` at repo root. Created at project start with branch rules, stack constraints, and check commands.
+
+## Entries
+
+| When | Task | Prompt or session reference | What the tool produced | What I kept, changed or rejected, and why |
+|---|---|---|---|---|
+| Day 1 | RFC + scaffold | Plan-mode review of brief; then implement on `yousuf-001` | RFC, ADRs, layout, initial services | Kept thin architecture from RFC; deferred Bangla/Q&A/audio as known gaps |
+| Day 1 | API/worker/web | Greenfield Rust workspace + React UI | axum API, RabbitMQ worker, schema validation, Vite app, Compose | Rejected storing raw `lapin::Connection` in axum state (not `Clone`) — wrapped in `Arc`. Simplified analytics to Postgres SQL instead of fragile GROUPING SETS. Dashboard still meets by-item/agent/day. |
+| Day 1 | Deploy doc | “deployment doc needed for live testing server” | `docs/deploy.md` + links from README/runbook/AGENTS | Kept placeholder hostnames/secrets only; rejected putting real VM IPs or demo passwords in-repo (public repo rules). Documented Compose-on-VM + Pages + Actions as in brief. |
+| Day 1 | Sample calls | “Add more sample data… new internet connection conversation” | Extended `data/sample-calls.json` with S4–S7 | Kept new-install, upgrade, out-of-policy same-day promise, and unstable-line+billing samples aligned to qa-policy timings (48h / 24h / no on-call refunds). |
+| Day 1 | Freeze prep | Complete pending submission items except git push | `SUBMISSION_NOTE.md`, `/metrics`, ingest enqueue unit test, eval docs, README report | Kept personal-branch-only submission path per hiring contact. Rejected inventing live hostnames. Softened earlier claim of “DB upsert unit tests” — replaced with `should_enqueue_audit` unit test + schema validation tests + manual duplicate-upload check. |
+
+## Wrong or Unsafe Output
+
+| Case | How caught |
+|---|---|
+| Tendency to put demo passwords or VM addresses in docs | Public-repo rules + review; only `.env.example` placeholders |
+| Invalid / messy audit JSON from model | Schema validation + one repair attempt; else `human_review` |
+
+## Checks on Generated Code
+
+- Unit tests: audit schema validation (`shared`), ingest enqueue-on-insert helper (`api`).
+- Evaluation command over labelled set (30 calls) for agreement per checklist item.
+- Manual: duplicate upload must not enqueue a second job; role-scoped list/detail.

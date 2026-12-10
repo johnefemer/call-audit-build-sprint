@@ -1,0 +1,37 @@
+name: deploy
+
+on:
+  push:
+    branches: [yousuf-001, integration]
+  workflow_dispatch:
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+      # Cloudflare Pages publish is configured via repo secrets/vars when access is provided.
+      # - run: npx wrangler pages deploy dist --project-name=call-audit
+
+  build-images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -f infra/Dockerfile.api -t call-audit-api:ci .
+      - name: Build worker image
+        run: docker build -f infra/Dockerfile.worker -t call-audit-worker:ci .
+      # VM deploy (SSH) is wired when server access secrets are available:
+      # DATABASE/AMQP/MODEL secrets must live in GitHub Actions secrets, never in git.

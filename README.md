@@ -1,52 +1,80 @@
 # Call Audit Build Sprint
 
-A hands-on engineering assessment. Two engineers work as one team for a fixed window and deliver one deployed AI system. This repository holds the task, the data and the submission rules.
+Hands-on engineering assessment: deploy an AI Call Audit system for fictional ISP Tarango Net.
 
 This repository is public. Read the [public repository rules](docs/SUBMISSION.md#public-repository-rules) before your first commit.
 
-## Contents
+## Ownership (`yousuf-001`)
+
+| Part | Owner |
+|---|---|
+| API service (`api/`) | yousuf-001 |
+| Audit worker (`worker/`) | yousuf-001 |
+| Shared types (`shared/`) | yousuf-001 |
+| Web app (`web/`) | yousuf-001 |
+| Analytics and dashboard | yousuf-001 |
+| Evaluation set and command (`evals/`) | yousuf-001 |
+| Deployment and pipeline (`infra/`, Actions) | yousuf-001 |
+| Logs, metrics and runbook | yousuf-001 |
+
+Solo delivery on personal branch `yousuf-001` (hiring contact confirmed; no teammate `integration` PR path required for this candidate). Design: [docs/rfcs/0001-call-audit-system.md](docs/rfcs/0001-call-audit-system.md). Submission note: [SUBMISSION_NOTE.md](SUBMISSION_NOTE.md).
+
+## Task docs (from hiring team)
 
 | Path | Purpose |
 |---|---|
-| [docs/BRIEF.md](docs/BRIEF.md) | The task: scope, fixed stack, team rules and deliverables |
-| [docs/SUBMISSION.md](docs/SUBMISSION.md) | Branches, pull requests and what each engineer submits on a personal branch |
-| [docs/qa-policy.md](docs/qa-policy.md) | The quality checklist, the service policy and the transcript format |
-| [data/sample-calls.json](data/sample-calls.json) | Three sample calls with labels. They show the format. They are not an evaluation set. |
-| [templates/](templates/) | Templates for the RFC, decision records, AI log, daily note and submission note |
+| [docs/BRIEF.md](docs/BRIEF.md) | Scope, fixed stack, deliverables |
+| [docs/SUBMISSION.md](docs/SUBMISSION.md) | Branches, PRs, freeze rules |
+| [docs/qa-policy.md](docs/qa-policy.md) | Checklist, service policy, transcript format |
+| [data/sample-calls.json](data/sample-calls.json) | Format examples including new-connection calls (not the eval set) |
 
-## Start Here
-
-1. Read [docs/BRIEF.md](docs/BRIEF.md) and [docs/SUBMISSION.md](docs/SUBMISSION.md).
-2. Find your branch code in your invitation. It is `engineer-a` or `engineer-b`.
-3. Clone the repository and switch to your branch.
+## Local run
 
 ```bash
-git clone https://github.com/johnefemer/call-audit-build-sprint.git
-cd call-audit-build-sprint
-git switch engineer-a        # use your own branch code
+cp .env.example .env   # set MODEL_API_KEY and secrets locally; never commit .env
+docker compose -f infra/docker-compose.yml up --build
 ```
 
-4. Agree the split of work with your teammate in the first hour and record it on the `integration` branch.
+- API (via nginx): `http://localhost:8080` — health at `/health`, metrics at `/metrics`
+- Web (dev): `cd web && npm install && npm run dev`
+- Seeded logins (local only): see `.env.example` (`supervisor` / `agent`)
+
+```bash
+cargo test
+cargo run -p evals
+```
+
+## Deploy (localhost + live)
+
+Localhost Compose/Vite and live VM + Cloudflare Pages/Actions: [docs/deploy.md](docs/deploy.md). Ops after go-live: [docs/runbook.md](docs/runbook.md).
+
+## Evaluation report
+
+Command: `cargo run -p evals` over `evals/labelled/set.json` (30 synthetic calls labelled from `docs/qa-policy.md`; see [evals/README.md](evals/README.md)).
+
+Measured run: **29/30** calls scored (`E025` failed on a transient model HTTP error). Model: **gpt-4o-mini**. Average cost per scored call: **$0.000265**.
+
+| Checklist item | Agreement |
+|---|---|
+| greeting | 1.000 (29/29) |
+| identity_check | 0.655 (19/29) |
+| issue_restated | 0.655 (19/29) |
+| commitment_in_policy | 1.000 (29/29) |
+| data_handling | 0.862 (25/29) |
+| closing | 0.759 (22/29) |
+
+## Known gaps
+
+- Optionals deferred: Bangla/mixed UX, audit Q&A box, audio/STT.
+- Live VM / Cloudflare Pages / Actions secret wiring depends on provided access (Compose + workflow scaffold are in-repo).
+- Dashboard pass-rate reads Postgres for MVP; worker also writes ClickHouse facts for later scale.
+- Model hard-failures mark the call `failed` without multi-attempt requeue/backoff (schema failures use repair → `human_review`).
+- Eval agreement is weaker on `identity_check` / `issue_restated`; next step would be prompt/few-shot tightening and richer fail/N/A examples.
 
 ## Branches
 
 | Branch | Use |
 |---|---|
-| `main` | Task brief and data. Read only. |
-| `integration` | The shared system. Changes arrive by pull request only. |
-| `engineer-a` | Personal branch of the first engineer |
-| `engineer-b` | Personal branch of the second engineer |
-
-## Rules in Short
-
-- Do not push to `main`.
-- Do not push directly to `integration`. Open a pull request and have your teammate review it.
-- Push only to your own branch, or to short-lived branches under your code such as `engineer-a/audit-worker`.
-- No credentials, keys, tokens or server addresses in any commit.
-- No real personal data. No names of people. Use branch codes.
-
-## Questions
-
-Ask in the team channel named in your invitation. Do not use public issues for questions about access or credentials.
-
-The task content is provided for this assessment only.
+| `main` | Task brief and data (read only) |
+| `integration` | Shared system (optional later sync) |
+| `yousuf-001` | Personal branch — active development and submission |

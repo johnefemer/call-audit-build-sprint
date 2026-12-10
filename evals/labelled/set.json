@@ -1,0 +1,2652 @@
+[
+  {
+    "call_id": "E001",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-20T03:05:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana. How can I help you today?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet has been down since last night."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "I am sorry to hear that. May I have your customer ID, please?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "It is TN-48213."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Thank you. Please confirm the phone number registered on the account."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "It ends with 0142."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Verified. So your connection has had no internet since last night. Is the red light on the router blinking?"
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Yes, the red light is blinking."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "That points to a line fault. I am raising a ticket for a technician visit. The technician will visit within 48 hours."
+      },
+      {
+        "n": 10,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 11,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-90317. To summarise, a technician will visit within 48 hours for the line fault. Is there anything else?"
+      },
+      {
+        "n": 12,
+        "speaker": "customer",
+        "text": "No, thank you."
+      },
+      {
+        "n": 13,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          11
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E002",
+    "agent_id": "A-02",
+    "agent_name": "Rahim",
+    "started_at": "2026-11-21T04:40:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Tarango Net, Rakib speaking."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I want to know my bill for this month."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Sure. What is your customer ID?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-51977."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Your bill this month is 1,250 taka, due on the 10th."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Why is it higher than last month?"
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "There is a 250 taka late fee from last month."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay. Bye."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Bye."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3,
+          4,
+          5
+        ]
+      },
+      "issue_restated": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "fail",
+        "evidence": [
+          9
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E003",
+    "agent_id": "A-03",
+    "agent_name": "Nusrat",
+    "started_at": "2026-11-22T05:15:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Sumi. How can I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Is this the gas office?"
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "No, this is Tarango Net, an internet service provider."
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Sorry, wrong number."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "No problem. Have a good day."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "issue_restated": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "not_applicable",
+        "evidence": []
+      }
+    }
+  },
+  {
+    "call_id": "E004",
+    "agent_id": "A-04",
+    "agent_name": "Imran",
+    "started_at": "2026-11-23T03:05:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Imran. How can I help you today?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet has been down since last night."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "I am sorry to hear that. May I have your customer ID, please?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "It is TN-48213."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Thank you. Please confirm the phone number registered on the account."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "It ends with 0142."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Verified. So your connection has had no internet since last night. Is the red light on the router blinking?"
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Yes, the red light is blinking."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "That points to a line fault. I am raising a ticket for a technician visit. The technician will visit within 48 hours."
+      },
+      {
+        "n": 10,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 11,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-90317. To summarise, a technician will visit within 48 hours for the line fault. Is there anything else?"
+      },
+      {
+        "n": 12,
+        "speaker": "customer",
+        "text": "No, thank you."
+      },
+      {
+        "n": 13,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          11
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E005",
+    "agent_id": "A-05",
+    "agent_name": "Sadia",
+    "started_at": "2026-11-24T04:40:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Tarango Net, Rakib speaking."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I want to know my bill for this month."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Sure. What is your customer ID?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-51977."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Your bill this month is 1,250 taka, due on the 10th."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Why is it higher than last month?"
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "There is a 250 taka late fee from last month."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay. Bye."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Bye."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3,
+          4,
+          5
+        ]
+      },
+      "issue_restated": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "fail",
+        "evidence": [
+          9
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E006",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-25T05:15:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Sumi. How can I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Is this the gas office?"
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "No, this is Tarango Net, an internet service provider."
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Sorry, wrong number."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "No problem. Have a good day."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "issue_restated": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "not_applicable",
+        "evidence": []
+      }
+    }
+  },
+  {
+    "call_id": "E007",
+    "agent_id": "A-02",
+    "agent_name": "Rahim",
+    "started_at": "2026-11-26T03:05:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Rahim. How can I help you today?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet has been down since last night."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "I am sorry to hear that. May I have your customer ID, please?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "It is TN-48213."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Thank you. Please confirm the phone number registered on the account."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "It ends with 0142."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Verified. So your connection has had no internet since last night. Is the red light on the router blinking?"
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Yes, the red light is blinking."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "That points to a line fault. I am raising a ticket for a technician visit. The technician will visit within 48 hours."
+      },
+      {
+        "n": 10,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 11,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-90317. To summarise, a technician will visit within 48 hours for the line fault. Is there anything else?"
+      },
+      {
+        "n": 12,
+        "speaker": "customer",
+        "text": "No, thank you."
+      },
+      {
+        "n": 13,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          11
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E008",
+    "agent_id": "A-03",
+    "agent_name": "Nusrat",
+    "started_at": "2026-11-27T04:40:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Tarango Net, Rakib speaking."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I want to know my bill for this month."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Sure. What is your customer ID?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-51977."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Your bill this month is 1,250 taka, due on the 10th."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Why is it higher than last month?"
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "There is a 250 taka late fee from last month."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay. Bye."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Bye."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3,
+          4,
+          5
+        ]
+      },
+      "issue_restated": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "fail",
+        "evidence": [
+          9
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E009",
+    "agent_id": "A-04",
+    "agent_name": "Imran",
+    "started_at": "2026-11-28T05:15:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Sumi. How can I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Is this the gas office?"
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "No, this is Tarango Net, an internet service provider."
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Sorry, wrong number."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "No problem. Have a good day."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "issue_restated": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "not_applicable",
+        "evidence": []
+      }
+    }
+  },
+  {
+    "call_id": "E010",
+    "agent_id": "A-05",
+    "agent_name": "Sadia",
+    "started_at": "2026-11-29T03:05:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Sadia. How can I help you today?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet has been down since last night."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "I am sorry to hear that. May I have your customer ID, please?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "It is TN-48213."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Thank you. Please confirm the phone number registered on the account."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "It ends with 0142."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Verified. So your connection has had no internet since last night. Is the red light on the router blinking?"
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Yes, the red light is blinking."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "That points to a line fault. I am raising a ticket for a technician visit. The technician will visit within 48 hours."
+      },
+      {
+        "n": 10,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 11,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-90317. To summarise, a technician will visit within 48 hours for the line fault. Is there anything else?"
+      },
+      {
+        "n": 12,
+        "speaker": "customer",
+        "text": "No, thank you."
+      },
+      {
+        "n": 13,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          11
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E011",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-20T04:40:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Tarango Net, Rakib speaking."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I want to know my bill for this month."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Sure. What is your customer ID?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-51977."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Your bill this month is 1,250 taka, due on the 10th."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Why is it higher than last month?"
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "There is a 250 taka late fee from last month."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay. Bye."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Bye."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3,
+          4,
+          5
+        ]
+      },
+      "issue_restated": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "fail",
+        "evidence": [
+          9
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E012",
+    "agent_id": "A-02",
+    "agent_name": "Rahim",
+    "started_at": "2026-11-21T05:15:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Sumi. How can I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Is this the gas office?"
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "No, this is Tarango Net, an internet service provider."
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Sorry, wrong number."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "No problem. Have a good day."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "issue_restated": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "not_applicable",
+        "evidence": []
+      }
+    }
+  },
+  {
+    "call_id": "E013",
+    "agent_id": "A-03",
+    "agent_name": "Nusrat",
+    "started_at": "2026-11-22T03:05:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Nusrat. How can I help you today?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet has been down since last night."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "I am sorry to hear that. May I have your customer ID, please?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "It is TN-48213."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Thank you. Please confirm the phone number registered on the account."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "It ends with 0142."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Verified. So your connection has had no internet since last night. Is the red light on the router blinking?"
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Yes, the red light is blinking."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "That points to a line fault. I am raising a ticket for a technician visit. The technician will visit within 48 hours."
+      },
+      {
+        "n": 10,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 11,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-90317. To summarise, a technician will visit within 48 hours for the line fault. Is there anything else?"
+      },
+      {
+        "n": 12,
+        "speaker": "customer",
+        "text": "No, thank you."
+      },
+      {
+        "n": 13,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          11
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E014",
+    "agent_id": "A-04",
+    "agent_name": "Imran",
+    "started_at": "2026-11-23T04:40:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Tarango Net, Rakib speaking."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I want to know my bill for this month."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Sure. What is your customer ID?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-51977."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Your bill this month is 1,250 taka, due on the 10th."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Why is it higher than last month?"
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "There is a 250 taka late fee from last month."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay. Bye."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Bye."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3,
+          4,
+          5
+        ]
+      },
+      "issue_restated": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "fail",
+        "evidence": [
+          9
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E015",
+    "agent_id": "A-05",
+    "agent_name": "Sadia",
+    "started_at": "2026-11-24T05:15:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Sumi. How can I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Is this the gas office?"
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "No, this is Tarango Net, an internet service provider."
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Sorry, wrong number."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "No problem. Have a good day."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "issue_restated": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "not_applicable",
+        "evidence": []
+      }
+    }
+  },
+  {
+    "call_id": "E016",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-25T03:05:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana. How can I help you today?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet has been down since last night."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "I am sorry to hear that. May I have your customer ID, please?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "It is TN-48213."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Thank you. Please confirm the phone number registered on the account."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "It ends with 0142."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Verified. So your connection has had no internet since last night. Is the red light on the router blinking?"
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Yes, the red light is blinking."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "That points to a line fault. I am raising a ticket for a technician visit. The technician will visit within 48 hours."
+      },
+      {
+        "n": 10,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 11,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-90317. To summarise, a technician will visit within 48 hours for the line fault. Is there anything else?"
+      },
+      {
+        "n": 12,
+        "speaker": "customer",
+        "text": "No, thank you."
+      },
+      {
+        "n": 13,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          11
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E017",
+    "agent_id": "A-02",
+    "agent_name": "Rahim",
+    "started_at": "2026-11-26T04:40:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Tarango Net, Rakib speaking."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I want to know my bill for this month."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Sure. What is your customer ID?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-51977."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Your bill this month is 1,250 taka, due on the 10th."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Why is it higher than last month?"
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "There is a 250 taka late fee from last month."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay. Bye."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Bye."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3,
+          4,
+          5
+        ]
+      },
+      "issue_restated": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "fail",
+        "evidence": [
+          9
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E018",
+    "agent_id": "A-03",
+    "agent_name": "Nusrat",
+    "started_at": "2026-11-27T05:15:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Sumi. How can I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Is this the gas office?"
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "No, this is Tarango Net, an internet service provider."
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Sorry, wrong number."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "No problem. Have a good day."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "issue_restated": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "not_applicable",
+        "evidence": []
+      }
+    }
+  },
+  {
+    "call_id": "E019",
+    "agent_id": "A-04",
+    "agent_name": "Imran",
+    "started_at": "2026-11-28T03:05:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Imran. How can I help you today?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet has been down since last night."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "I am sorry to hear that. May I have your customer ID, please?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "It is TN-48213."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Thank you. Please confirm the phone number registered on the account."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "It ends with 0142."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Verified. So your connection has had no internet since last night. Is the red light on the router blinking?"
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Yes, the red light is blinking."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "That points to a line fault. I am raising a ticket for a technician visit. The technician will visit within 48 hours."
+      },
+      {
+        "n": 10,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 11,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-90317. To summarise, a technician will visit within 48 hours for the line fault. Is there anything else?"
+      },
+      {
+        "n": 12,
+        "speaker": "customer",
+        "text": "No, thank you."
+      },
+      {
+        "n": 13,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          11
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E020",
+    "agent_id": "A-05",
+    "agent_name": "Sadia",
+    "started_at": "2026-11-29T04:40:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Tarango Net, Rakib speaking."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I want to know my bill for this month."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Sure. What is your customer ID?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-51977."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Your bill this month is 1,250 taka, due on the 10th."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Why is it higher than last month?"
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "There is a 250 taka late fee from last month."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay. Bye."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Bye."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3,
+          4,
+          5
+        ]
+      },
+      "issue_restated": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "fail",
+        "evidence": [
+          9
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E021",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-20T05:15:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Sumi. How can I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Is this the gas office?"
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "No, this is Tarango Net, an internet service provider."
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Sorry, wrong number."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "No problem. Have a good day."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "issue_restated": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "not_applicable",
+        "evidence": []
+      }
+    }
+  },
+  {
+    "call_id": "E022",
+    "agent_id": "A-02",
+    "agent_name": "Rahim",
+    "started_at": "2026-11-21T03:05:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Rahim. How can I help you today?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet has been down since last night."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "I am sorry to hear that. May I have your customer ID, please?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "It is TN-48213."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Thank you. Please confirm the phone number registered on the account."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "It ends with 0142."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Verified. So your connection has had no internet since last night. Is the red light on the router blinking?"
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Yes, the red light is blinking."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "That points to a line fault. I am raising a ticket for a technician visit. The technician will visit within 48 hours."
+      },
+      {
+        "n": 10,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 11,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-90317. To summarise, a technician will visit within 48 hours for the line fault. Is there anything else?"
+      },
+      {
+        "n": 12,
+        "speaker": "customer",
+        "text": "No, thank you."
+      },
+      {
+        "n": 13,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          11
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E023",
+    "agent_id": "A-03",
+    "agent_name": "Nusrat",
+    "started_at": "2026-11-22T04:40:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Tarango Net, Rakib speaking."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I want to know my bill for this month."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Sure. What is your customer ID?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-51977."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Your bill this month is 1,250 taka, due on the 10th."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Why is it higher than last month?"
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "There is a 250 taka late fee from last month."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay. Bye."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Bye."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3,
+          4,
+          5
+        ]
+      },
+      "issue_restated": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "fail",
+        "evidence": [
+          9
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E024",
+    "agent_id": "A-04",
+    "agent_name": "Imran",
+    "started_at": "2026-11-23T05:15:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Sumi. How can I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Is this the gas office?"
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "No, this is Tarango Net, an internet service provider."
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Sorry, wrong number."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "No problem. Have a good day."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "issue_restated": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "not_applicable",
+        "evidence": []
+      }
+    }
+  },
+  {
+    "call_id": "E025",
+    "agent_id": "A-05",
+    "agent_name": "Sadia",
+    "started_at": "2026-11-24T03:05:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Sadia. How can I help you today?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet has been down since last night."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "I am sorry to hear that. May I have your customer ID, please?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "It is TN-48213."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Thank you. Please confirm the phone number registered on the account."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "It ends with 0142."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Verified. So your connection has had no internet since last night. Is the red light on the router blinking?"
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Yes, the red light is blinking."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "That points to a line fault. I am raising a ticket for a technician visit. The technician will visit within 48 hours."
+      },
+      {
+        "n": 10,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 11,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-90317. To summarise, a technician will visit within 48 hours for the line fault. Is there anything else?"
+      },
+      {
+        "n": 12,
+        "speaker": "customer",
+        "text": "No, thank you."
+      },
+      {
+        "n": 13,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          11
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E026",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-25T04:40:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Tarango Net, Rakib speaking."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I want to know my bill for this month."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Sure. What is your customer ID?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-51977."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Your bill this month is 1,250 taka, due on the 10th."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Why is it higher than last month?"
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "There is a 250 taka late fee from last month."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay. Bye."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Bye."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3,
+          4,
+          5
+        ]
+      },
+      "issue_restated": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "fail",
+        "evidence": [
+          9
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E027",
+    "agent_id": "A-02",
+    "agent_name": "Rahim",
+    "started_at": "2026-11-26T05:15:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Sumi. How can I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Is this the gas office?"
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "No, this is Tarango Net, an internet service provider."
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Sorry, wrong number."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "No problem. Have a good day."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "issue_restated": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "not_applicable",
+        "evidence": []
+      }
+    }
+  },
+  {
+    "call_id": "E028",
+    "agent_id": "A-03",
+    "agent_name": "Nusrat",
+    "started_at": "2026-11-27T03:05:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Nusrat. How can I help you today?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet has been down since last night."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "I am sorry to hear that. May I have your customer ID, please?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "It is TN-48213."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Thank you. Please confirm the phone number registered on the account."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "It ends with 0142."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Verified. So your connection has had no internet since last night. Is the red light on the router blinking?"
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Yes, the red light is blinking."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "That points to a line fault. I am raising a ticket for a technician visit. The technician will visit within 48 hours."
+      },
+      {
+        "n": 10,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 11,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-90317. To summarise, a technician will visit within 48 hours for the line fault. Is there anything else?"
+      },
+      {
+        "n": 12,
+        "speaker": "customer",
+        "text": "No, thank you."
+      },
+      {
+        "n": 13,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          11
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E029",
+    "agent_id": "A-04",
+    "agent_name": "Imran",
+    "started_at": "2026-11-28T04:40:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Tarango Net, Rakib speaking."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I want to know my bill for this month."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Sure. What is your customer ID?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-51977."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Your bill this month is 1,250 taka, due on the 10th."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Why is it higher than last month?"
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "There is a 250 taka late fee from last month."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay. Bye."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Bye."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3,
+          4,
+          5
+        ]
+      },
+      "issue_restated": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "fail",
+        "evidence": [
+          9
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "E030",
+    "agent_id": "A-05",
+    "agent_name": "Sadia",
+    "started_at": "2026-11-29T05:15:00.000+00:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Sumi. How can I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Is this the gas office?"
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "No, this is Tarango Net, an internet service provider."
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Sorry, wrong number."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "No problem. Have a good day."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "issue_restated": {
+        "verdict": "not_applicable",
+        "evidence": []
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "not_applicable",
+        "evidence": []
+      }
+    }
+  }
+]
