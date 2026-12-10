@@ -267,6 +267,8 @@ mod tests {
                 .unwrap()
                 .with_timezone(&offset),
             language: Language::En,
+            customer_id: None,
+            note: None,
             turns: vec![
                 Turn {
                     n: 1,
