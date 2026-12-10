@@ -1,12 +1,24 @@
 # Task Brief
 
+## Sets
+
+The task has three sets. You deliver Set A, plus one of Set B or Set C.
+
+| Set | Task | Brief |
+|---|---|---|
+| A | Call Audit: an AI system that audits customer care calls. Everyone delivers it, at Core level or above. | This file |
+| B | Face enrolment, recall and verification with an identity check, in the Set A system | [sets/B/BRIEF.md](../sets/B/BRIEF.md) |
+| C | A self-hosted 3B parameter model on a VM, with automated deployment, monitoring and recovery | [sets/C/BRIEF.md](../sets/C/BRIEF.md) |
+
+Pick B if your strength is computer vision or applied ML. Pick C if your strength is DevOps or ML operations. State your choice at kickoff and in your submission note.
+
 ## Format
 
-- You work alone for a fixed window and deliver one deployed AI system from your own private copy of this repository.
+- You work alone for a fixed window and deliver one deployed system from your own private copy of this repository: Set A plus your second set.
 - The stack is fixed, except for one choice: write the API and the worker in Rust, Go or Python. Say at kickoff which language you chose and if you have used any part of the stack in production.
 - AI coding tools are expected for all work. How you direct and check them is part of the review.
 - The client's material in this repository is unverified. Check it before you rely on it, and report each issue you find. See [Status of the Material](../README.md#status-of-the-material).
-- Plan for about 16 hours of work. The scope is tight. Record anything you cut in a known gaps list.
+- Plan for about 24 hours of work: about 14 for Set A at Core level and about 10 for your second set. The scope is tight. Record anything you cut in a known gaps list.
 - The window ends with a two-hour live session: a walk through the running system, a change to your own code, a fault drill and a design extension.
 
 ## Schedule
@@ -23,7 +35,7 @@ Dates and times are in your invitation.
 
 The system is Call Audit for Tarango Net, a fictional broadband provider. Supervisors listen to a small sample of customer care calls today. They want every call transcript audited against a quality checklist. The checklist, the service policy and the transcript format are in [qa-policy.md](qa-policy.md). The client's IT team added [client-notes.md](client-notes.md), a call export, labels for six calls and a [prototype](../prototype/).
 
-The system has seven parts. Parts 1, 2 and 5 are the core. Finish them before the rest.
+Set A has seven parts. Parts 1, 2 and 5 are the core. Finish them before the rest.
 
 Choose the scope level that fits your role and experience, and state it in your submission note. Your work is reviewed against the level you choose.
 
@@ -101,6 +113,7 @@ worker/              audit worker in the same language
 web/                 React and TypeScript web app
 infra/               Docker Compose, nginx, deployment configuration
 evals/               labelled set and the evaluation command
+face/ or model-host/ your second set, as its brief describes
 ```
 
 ## Access Provided
@@ -116,8 +129,8 @@ evals/               labelled set and the evaluation command
 - Evaluation report in the README: agreement per item and per verdict, model used, tokens and cost per call
 - Issues found in the provided material, with evidence and how each was settled
 - Known gaps list
-- Submission note, with your role, scope level and language
+- Submission note, with your role, Set A scope level, second set and language
 
 ## Review Basis
 
-The review covers six areas: design against the operating constraints, audit quality and how it is measured, handling of the client's material, AI-assisted method, delivery and operations, and the live session. A small system that is deployed, tested and understood is rated above a larger one that is not. Rust, Go and Python are reviewed to the same standard. The language choice earns no points of its own.
+Each set is reviewed against its own brief. The review covers six areas: design against the operating constraints, audit quality and how it is measured, handling of the client's material, AI-assisted method, delivery and operations, and the live session. A small system that is deployed, tested and understood is rated above a larger one that is not. Rust, Go and Python are reviewed to the same standard. The language choice earns no points of its own.

@@ -20,7 +20,7 @@ Create your copy on the first day. This repository stays public for a limited ti
 
 - Commit in small steps with clear messages in this form: `type(scope): summary`. Example: `feat(worker): validate audit output against schema`.
 - Push often. Your commit history is part of the review.
-- Do not edit the provided files in `docs/`, `data/`, `prototype/` and `templates/`. The review reads them as given. Report problems in your submission note and handle them in your system. You may replace the root `README.md`.
+- Do not edit the provided files in `docs/`, `data/`, `prototype/`, `sets/` and `templates/`. The review reads them as given. Report problems in your submission note and handle them in your system. You may replace the root `README.md`.
 - Keep your repository private. Do not publish it or a fork of it.
 
 ## Secrets and Deployment
@@ -44,13 +44,14 @@ The commit you name is reviewed. Commits pushed after the freeze time are ignore
 ## Submission Checklist
 
 - [ ] My repository is private and the reviewer account has access
-- [ ] `SUBMISSION_NOTE.md` is at the root, from [templates/SUBMISSION_NOTE.md](../templates/SUBMISSION_NOTE.md), and names my role, scope level and language
+- [ ] `SUBMISSION_NOTE.md` is at the root, from [templates/SUBMISSION_NOTE.md](../templates/SUBMISSION_NOTE.md), and names my role, Set A scope level, second set (B or C) and language
 - [ ] `docs/ai-log.md` is current, from [templates/AI_LOG.md](../templates/AI_LOG.md)
 - [ ] The RFC and at least three ADRs are in `docs/`, one of them on my language choice
 - [ ] The API and the worker are in one language: Rust, Go or Python
 - [ ] The pipeline runs the tests and the code checks for my language before it deploys
 - [ ] The evaluation command runs and its result is in the README
-- [ ] Issues found in the provided material are listed with evidence
+- [ ] Issues found in the provided material, for Set A and my second set, are listed with evidence
+- [ ] My second set's deliverables are in place, as its brief lists them
 - [ ] The provided files are unchanged
 - [ ] No credentials, keys, tokens or server addresses are in any commit
 - [ ] My reply has the repository link, the final commit hash, the live URL and the test logins
