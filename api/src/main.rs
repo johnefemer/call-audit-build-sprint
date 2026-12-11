@@ -524,6 +524,59 @@ mod tests {
         assert!(body["calls"].as_array().unwrap().len() <= 2);
     }
 
+    async fn stream_has_audit(state: &AppState, audit_id: &str) -> usize {
+        let mut conn = state
+            .redis
+            .get_multiplexed_async_connection()
+            .await
+            .expect("redis");
+        let reply: redis::streams::StreamRangeReply = redis::cmd("XRANGE")
+            .arg(queue::STREAM)
+            .arg("-")
+            .arg("+")
+            .query_async(&mut conn)
+            .await
+            .expect("read stream");
+        reply
+            .ids
+            .iter()
+            .filter(|entry| entry.get::<String>("audit_id").as_deref() == Some(audit_id))
+            .count()
+    }
+
+    #[tokio::test]
+    async fn new_call_publishes_one_job() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let token = state.supervisor_token.clone();
+        let call_id = format!("T-{}", uuid::Uuid::new_v4());
+        let body = sample(&call_id, "A-01");
+        let (status, first) = send(
+            app(Some(state.clone())),
+            "POST",
+            "/calls",
+            Some(&token),
+            Body::from(body.clone()),
+        )
+        .await;
+        assert_eq!(status, StatusCode::ACCEPTED);
+        let audit_id = first["audit_id"].as_str().unwrap().to_string();
+        assert_eq!(stream_has_audit(&state, &audit_id).await, 1);
+
+        let (status, _) = send(
+            app(Some(state.clone())),
+            "POST",
+            "/calls",
+            Some(&token),
+            Body::from(body),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(stream_has_audit(&state, &audit_id).await, 1);
+    }
+
     #[tokio::test]
     async fn agent_cannot_read_other_agent_call() {
         let Some(state) = state().await else {
