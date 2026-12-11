@@ -65,6 +65,8 @@ npm run dev
 
 Open the Vite URL and sign in with the supervisor or agent username and password from `.env`.
 
+For Cloudflare Pages, run `npm run build` in `web/`. The output is `web/dist`. `web/public/_redirects` sends unknown paths to `index.html`. Set `VITE_API_BASE_URL` at build time to the public API URL. The Pages workflow runs only by hand.
+
 ## Evaluation
 
 ```bash
