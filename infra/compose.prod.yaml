@@ -30,6 +30,8 @@ services:
     environment:
       DATABASE_URL: postgres://call_audit:${POSTGRES_PASSWORD}@postgres:5432/call_audit
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      LLM_MODEL: ${LLM_MODEL:-openrouter/free}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://openrouter.ai/api/v1}
     depends_on:
       - postgres
       - redis
