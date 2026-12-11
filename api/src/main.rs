@@ -352,6 +352,70 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn upload_holds_missing_turns() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let token = state.supervisor_token.clone();
+        let call_id = format!("T-{}", uuid::Uuid::new_v4());
+        let body = format!(
+            r#"{{
+              "call_id": "{call_id}",
+              "agent_id": "A-01",
+              "agent_name": "Farhana",
+              "started_at": "2026-11-20T09:05:00+06:00",
+              "language": "en",
+              "turns": []
+            }}"#
+        );
+        let (status, value) = send(
+            app(Some(state)),
+            "POST",
+            "/calls",
+            Some(&token),
+            Body::from(body),
+        )
+        .await;
+        assert_eq!(status, StatusCode::ACCEPTED);
+        assert_eq!(value["status"], "held");
+        assert!(!value["reason"].as_str().unwrap_or("").is_empty());
+    }
+
+    #[tokio::test]
+    async fn upload_holds_duplicate_turn_numbers() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let token = state.supervisor_token.clone();
+        let call_id = format!("T-{}", uuid::Uuid::new_v4());
+        let body = format!(
+            r#"{{
+              "call_id": "{call_id}",
+              "agent_id": "A-01",
+              "agent_name": "Farhana",
+              "started_at": "2026-11-20T09:05:00+06:00",
+              "language": "en",
+              "turns": [
+                {{"n": 1, "speaker": "agent", "text": "Hello from Tarango Net."}},
+                {{"n": 1, "speaker": "customer", "text": "Hi."}}
+              ]
+            }}"#
+        );
+        let (status, value) = send(
+            app(Some(state)),
+            "POST",
+            "/calls",
+            Some(&token),
+            Body::from(body),
+        )
+        .await;
+        assert_eq!(status, StatusCode::ACCEPTED);
+        assert_eq!(value["status"], "held");
+    }
+
+    #[tokio::test]
     async fn agent_cannot_read_other_agent_call() {
         let Some(state) = state().await else {
             eprintln!("skip: database or redis not set");
