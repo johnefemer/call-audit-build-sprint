@@ -429,7 +429,7 @@ pub async fn pass_rate_by_item(pool: &PgPool, agent_id: Option<&str>) -> Result<
         agent_id,
         r#"
         SELECT i.item,
-               AVG(CASE WHEN i.verdict = 'pass' THEN 1.0 WHEN i.verdict = 'fail' THEN 0.0 END),
+               AVG(CASE WHEN i.verdict = 'pass' THEN 1.0 WHEN i.verdict = 'fail' THEN 0.0 END)::float8,
                COUNT(*) FILTER (WHERE i.verdict <> 'not_applicable')
         FROM audit_items i
         JOIN audits a ON a.id = i.audit_id
@@ -448,7 +448,7 @@ pub async fn pass_rate_by_agent(pool: &PgPool, agent_id: Option<&str>) -> Result
         agent_id,
         r#"
         SELECT c.agent_id,
-               AVG(CASE WHEN i.verdict = 'pass' THEN 1.0 WHEN i.verdict = 'fail' THEN 0.0 END),
+               AVG(CASE WHEN i.verdict = 'pass' THEN 1.0 WHEN i.verdict = 'fail' THEN 0.0 END)::float8,
                COUNT(*) FILTER (WHERE i.verdict <> 'not_applicable')
         FROM audit_items i
         JOIN audits a ON a.id = i.audit_id
@@ -467,7 +467,7 @@ pub async fn pass_rate_by_day(pool: &PgPool, agent_id: Option<&str>) -> Result<V
         agent_id,
         r#"
         SELECT to_char(c.started_at AT TIME ZONE 'Asia/Dhaka', 'YYYY-MM-DD'),
-               AVG(CASE WHEN i.verdict = 'pass' THEN 1.0 WHEN i.verdict = 'fail' THEN 0.0 END),
+               AVG(CASE WHEN i.verdict = 'pass' THEN 1.0 WHEN i.verdict = 'fail' THEN 0.0 END)::float8,
                COUNT(*) FILTER (WHERE i.verdict <> 'not_applicable')
         FROM audit_items i
         JOIN audits a ON a.id = i.audit_id
@@ -489,7 +489,7 @@ async fn rate_query(
         .bind(agent_id)
         .fetch_all(pool)
         .await
-        .context("pass rate query")?;
+        .context("pass rate query")?; // decode averages as float8
     Ok(rows
         .into_iter()
         .map(|row| RateRow {
