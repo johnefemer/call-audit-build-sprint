@@ -16,7 +16,13 @@
 | Deployment and pipeline | yes | n/a (solo) |
 | Logs, metrics and runbook | yes | n/a (solo) |
 
-Solo delivery: hiring contact confirmed work lands on personal branch `yousuf-001` (no teammate PR review into `integration` for this candidate).
+Solo delivery: hiring contact confirmed work lands on personal branch `yousuf-001` (no `integration` branch).
+
+## Scope
+
+- Language: Rust (axum, tokio) for the API and the worker. The stack for this delivery is fixed to Rust.
+- Set A level: Standard (ingest, audit, analytics, web, evaluation, deployment scaffold, plus operations).
+- Second set: not included. This delivery is Set A on `yousuf-001`.
 
 ## Pull Requests
 
@@ -56,6 +62,7 @@ Measured with `cargo run -p evals` on this branch (29/30 scored; `E025` model HT
 
 - Model: `gpt-4o-mini`
 - Cost per scored call: `$0.000265`
+- The same command now also prints agreement per verdict (`pass`, `fail`, `not_applicable`). That table is not in the run above; re-run `cargo run -p evals` to fill it.
 
 Full table also in root `README.md`.
 
@@ -67,12 +74,14 @@ Full table also in root `README.md`.
 
 ## Known Gaps
 
-- Live VM / Cloudflare Pages / Actions secrets wiring depends on provided access (Compose + workflow scaffold are in-repo).
-- Dashboard aggregates from Postgres for MVP; ClickHouse facts are written by the worker for later scale.
+- Live HTTPS deploy (VM + Cloudflare Pages) is still waiting on hostnames and Actions secrets. In-repo: Compose, nginx, and a test/clippy workflow.
+- Dashboard aggregates from Postgres; ClickHouse facts are written by the worker.
+- Call score is an assumption (applicable-item pass rate). The policy file has no numeric score.
+- Model failures retry three times, then `failed`, without a two-hour wait queue.
+- Per-verdict eval numbers need one more measured run.
 - Optionals deferred: Bangla/mixed UX, audit Q&A box, audio/STT.
-- Worker marks model hard-failures as `failed` without multi-attempt backoff requeue (repair path covers schema failures → `human_review`).
 
 ## Decisions I Would Revisit
 
-1. Read analytics from ClickHouse in the API once insert reliability is proven, instead of Postgres fallback.
-2. Add limited requeue/backoff for transient model 5xx before marking `failed`.
+1. Read analytics from ClickHouse once insert reliability is proven.
+2. Requeue with backoff across a multi-hour model outage instead of three in-process retries.

@@ -44,6 +44,12 @@ export async function fetchAnalytics(token: string) {
   return (await res.json()) as Analytics
 }
 
+export type UploadResult = {
+  accepted: string[]
+  duplicates: string[]
+  held: { index: number; call_id: string | null; reason: string }[]
+}
+
 export async function uploadCalls(token: string, payload: unknown) {
   const res = await fetch(`${API_BASE}/calls`, {
     method: 'POST',
@@ -53,4 +59,5 @@ export async function uploadCalls(token: string, payload: unknown) {
   if (!res.ok) {
     throw new Error(await res.text())
   }
+  return (await res.json()) as UploadResult
 }

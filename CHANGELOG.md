@@ -8,3 +8,6 @@
 - Infra: Docker Compose, nginx, GitHub Actions scaffold, deploy + runbook docs.
 - Evals: 30 labelled calls and `cargo run -p evals` agreement report.
 - Submission note for solo personal-branch delivery.
+- Ingest holds invalid records with a reason and continues the rest of the file.
+- Review queue in the web app. Audit rows are append-only and store policy, prompt, and model versions.
+- Metrics include held calls and tokens. Business days use Asia/Dhaka. Eval prints agreement per verdict.

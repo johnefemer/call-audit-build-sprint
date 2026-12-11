@@ -16,7 +16,7 @@ One-page operations guide. Branch owner: `yousuf-001`.
 
 ## Metrics to watch
 
-- `GET /metrics`: `calls_processed`, `calls_failed`, `calls_human_review`, `avg_latency_ms`, `avg_cost_usd`
+- `GET /metrics`: `calls_processed`, `calls_failed`, `calls_held`, `calls_human_review`, `avg_latency_ms`, `avg_cost_usd`, `avg_tokens`
 - Structured worker logs also emit per-call `latency_ms` and `cost_usd` on success
 - Schema validation failure count (worker warn logs on repair / `human_review`)
 

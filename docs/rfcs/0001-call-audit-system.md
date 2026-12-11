@@ -48,6 +48,7 @@ Tarango Net supervisors only sample a few customer-care calls. The system must a
 - `GET /calls`, `GET /calls/:call_id`
 - `GET /analytics/summary`
 - `GET /health`
+- `GET /metrics`
 
 ### Auth
 
@@ -80,6 +81,23 @@ JWT bearer tokens. Roles: `supervisor` | `agent`. Agent queries filtered by `age
 | Evaluation set and command | yousuf-001 |
 | Deployment and pipeline | yousuf-001 |
 | Logs, metrics and runbook | yousuf-001 |
+
+## Capacity (design calculation)
+
+Operating point from the task figures: 9,000 calls/day, 1,100 in the peak hour, median ~1,300 tokens, average 3,000 model tokens per call, 60 requests/minute and 90,000 tokens/minute, 8,000 tokens per request, result within 10 minutes of upload.
+
+- Peak arrival is 1,100 / 60 ≈ **18.4 calls per minute**. That is under the 60 request/minute cap when each call is one model request. A repair pass on a fraction of calls still fits if fewer than about two thirds of calls are repaired (18.4 × 2 = 36.8 requests/minute).
+- Token rate at the average budget: 18.4 × 3,000 ≈ **55,000 tokens/minute**, under the 90,000 cap.
+- A single request is capped at 8,000 tokens. Calls above that (about 1 in 100, and any call above 9,000 tokens) cannot be sent whole. Those are a human-review case, not a silent pass.
+- Latency: 1,100 calls must finish inside a rolling 10 minutes only if service rate stays ahead of arrival. At a 5 second model round trip, one worker completes 12 calls/minute, which is **short of 18.4**. Two in-flight requests cover the peak (24/minute) with queue wait under 10 minutes. This build runs one worker with three short retries; it is not sized to the peak until a second consumer or in-flight limit is added.
+- A two-hour model outage: uploads still insert and enqueue. This build retries each job three times in-process, then marks `failed` and does not requeue, so a long outage does **not** yet keep every call waiting without a second audit. Requeue-with-backoff remains a gap.
+- One 4 vCPU / 8 GB VM runs Postgres, ClickHouse, RabbitMQ, API, worker, and nginx. The web app is on Cloudflare Pages, off the VM.
+
+Measured cost is in the README evaluation report. A peak-hour load test on the VM has not been run.
+
+## Call score
+
+`docs/qa-policy.md` defines verdicts, not a numeric call score. Assumption used by the API and dashboard: **call score = passes / applicable items**, where `not_applicable` is excluded. If every item is `not_applicable`, the score is null.
 
 ## Out of Scope
 

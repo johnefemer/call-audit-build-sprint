@@ -35,6 +35,14 @@ export function Sidebar({ role, active, onNavigate, onLogout }: SidebarProps) {
         </button>
         <button
           type="button"
+          className={`nav-item${active === 'review' ? ' active' : ''}`}
+          onClick={() => onNavigate('review')}
+        >
+          <NavIcon name="review" />
+          <span>Review</span>
+        </button>
+        <button
+          type="button"
           className={`nav-item${active === 'dashboard' ? ' active' : ''}`}
           onClick={() => onNavigate('dashboard')}
         >

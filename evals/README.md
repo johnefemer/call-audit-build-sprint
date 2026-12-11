@@ -19,4 +19,4 @@ cargo run -p evals
 cargo run -p evals -- evals/labelled/set.json
 ```
 
-Prints agreement per checklist item, model id, and average cost per scored call. Copy the table into the root README evaluation report.
+Prints agreement per checklist item, agreement per verdict (`pass`, `fail`, `not_applicable`), model id, and average cost per scored call. Copy both tables into the root README evaluation report.

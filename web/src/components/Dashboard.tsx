@@ -14,7 +14,10 @@ export function Dashboard({ analytics, loading, stats, onRefresh }: DashboardPro
     <section className="dashboard">
       <div className="dashboard-head">
         <div>
-          <p className="lede">Pass-rate overview across checklist items, agents, and days.</p>
+          <p className="lede">
+            Pass rate by checklist item, agent, and business day (Asia/Dhaka). Call score is the
+            share of applicable items that passed.
+          </p>
         </div>
         <button
           type="button"
@@ -49,6 +52,13 @@ export function Dashboard({ analytics, loading, stats, onRefresh }: DashboardPro
               <span className="kpi-label">Agents</span>
               <strong className="kpi-value">{stats.agents}</strong>
               <span className="kpi-meta">With scored calls</span>
+            </div>
+            <div className="kpi">
+              <span className="kpi-label">Call score</span>
+              <strong className={`kpi-value ${passRateTone(stats.callScore)}`}>
+                {formatPassRate(stats.callScore)}
+              </strong>
+              <span className="kpi-meta">Applicable items passed</span>
             </div>
             <div className="kpi">
               <span className="kpi-label">Days</span>

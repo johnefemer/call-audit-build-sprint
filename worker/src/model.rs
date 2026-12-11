@@ -50,6 +50,8 @@ pub struct ModelOutcome {
     pub latency_ms: u64,
     pub cost_usd: f64,
     pub model: String,
+    pub prompt_tokens: u64,
+    pub completion_tokens: u64,
 }
 
 pub async fn score_transcript(transcript: &Transcript) -> anyhow::Result<ModelOutcome> {
@@ -59,14 +61,7 @@ pub async fn score_transcript(transcript: &Transcript) -> anyhow::Result<ModelOu
         .trim_end_matches('/')
         .to_string();
     let model = std::env::var("MODEL_NAME").unwrap_or_else(|_| "gpt-4o-mini".into());
-    let input_cost = std::env::var("MODEL_INPUT_COST_PER_1K")
-        .ok()
-        .and_then(|s| s.parse().ok())
-        .unwrap_or(0.00015);
-    let output_cost = std::env::var("MODEL_OUTPUT_COST_PER_1K")
-        .ok()
-        .and_then(|s| s.parse().ok())
-        .unwrap_or(0.0006);
+    let (input_cost, output_cost) = token_prices();
 
     let system = include_str!("prompts/system.txt");
     let user = format!(
@@ -117,23 +112,15 @@ pub async fn score_transcript(transcript: &Transcript) -> anyhow::Result<ModelOu
             content.chars().take(400).collect::<String>()
         )
     })?;
-    let latency_ms = started.elapsed().as_millis() as u64;
-    let prompt_tokens = parsed.usage.as_ref().and_then(|u| u.prompt_tokens).unwrap_or(0);
-    let completion_tokens = parsed
-        .usage
-        .as_ref()
-        .and_then(|u| u.completion_tokens)
-        .unwrap_or(0);
-    let cost_usd = (prompt_tokens as f64 / 1000.0) * input_cost
-        + (completion_tokens as f64 / 1000.0) * output_cost;
-
-    Ok(ModelOutcome {
+    Ok(finish_outcome(
         audit,
-        raw: content,
-        latency_ms,
-        cost_usd,
-        model,
-    })
+        content,
+        started.elapsed().as_millis() as u64,
+        &model,
+        parsed.usage.as_ref(),
+        input_cost,
+        output_cost,
+    ))
 }
 
 pub async fn repair_audit(
@@ -147,6 +134,7 @@ pub async fn repair_audit(
         .trim_end_matches('/')
         .to_string();
     let model = std::env::var("MODEL_NAME").unwrap_or_else(|_| "gpt-4o-mini".into());
+    let (input_cost, output_cost) = token_prices();
 
     let client = reqwest::Client::new();
     let started = std::time::Instant::now();
@@ -187,11 +175,49 @@ pub async fn repair_audit(
         .and_then(|c| c.message.content.clone())
         .ok_or_else(|| anyhow!("empty repair content"))?;
     let audit: AuditResult = serde_json::from_str(&content)?;
-    Ok(ModelOutcome {
+    Ok(finish_outcome(
         audit,
-        raw: content,
-        latency_ms: started.elapsed().as_millis() as u64,
-        cost_usd: 0.0,
-        model,
-    })
+        content,
+        started.elapsed().as_millis() as u64,
+        &model,
+        parsed.usage.as_ref(),
+        input_cost,
+        output_cost,
+    ))
+}
+
+fn token_prices() -> (f64, f64) {
+    let input_cost = std::env::var("MODEL_INPUT_COST_PER_1K")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(0.00015);
+    let output_cost = std::env::var("MODEL_OUTPUT_COST_PER_1K")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(0.0006);
+    (input_cost, output_cost)
+}
+
+fn finish_outcome(
+    audit: AuditResult,
+    raw: String,
+    latency_ms: u64,
+    model: &str,
+    usage: Option<&Usage>,
+    input_cost: f64,
+    output_cost: f64,
+) -> ModelOutcome {
+    let prompt_tokens = usage.and_then(|u| u.prompt_tokens).unwrap_or(0);
+    let completion_tokens = usage.and_then(|u| u.completion_tokens).unwrap_or(0);
+    let cost_usd = (prompt_tokens as f64 / 1000.0) * input_cost
+        + (completion_tokens as f64 / 1000.0) * output_cost;
+    ModelOutcome {
+        audit,
+        raw,
+        latency_ms,
+        cost_usd,
+        model: model.to_string(),
+        prompt_tokens,
+        completion_tokens,
+    }
 }

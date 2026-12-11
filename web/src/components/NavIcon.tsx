@@ -1,4 +1,4 @@
-export type NavIconName = 'calls' | 'upload' | 'dashboard' | 'signout' | 'menu'
+export type NavIconName = 'calls' | 'upload' | 'review' | 'dashboard' | 'signout' | 'menu'
 
 export function NavIcon({ name }: { name: NavIconName }) {
   const common = {
@@ -28,6 +28,15 @@ export function NavIcon({ name }: { name: NavIconName }) {
           <path d="M12 16V5" />
           <path d="M8 9l4-4 4 4" />
           <path d="M5 19h14" />
+        </svg>
+      )
+    case 'review':
+      return (
+        <svg {...common}>
+          <path d="M8 6h12" />
+          <path d="M8 12h12" />
+          <path d="M8 18h12" />
+          <path d="M4 6h.01M4 12h.01M4 18h.01" />
         </svg>
       )
     case 'dashboard':

@@ -43,6 +43,11 @@ async fn main() -> anyhow::Result<()> {
         .iter()
         .map(|k| (*k, (0u32, 0u32)))
         .collect();
+    let mut by_verdict: BTreeMap<&'static str, (u32, u32)> = BTreeMap::from([
+        ("pass", (0, 0)),
+        ("fail", (0, 0)),
+        ("not_applicable", (0, 0)),
+    ]);
     let mut cost_sum = 0.0;
     let mut scored = 0u32;
     let mut model_name = String::from("unknown");
@@ -79,6 +84,7 @@ async fn main() -> anyhow::Result<()> {
                     &audit.data_handling.verdict,
                 );
                 compare_item(&mut totals, "closing", &call.labels, &audit.closing.verdict);
+                tally_verdicts(&mut by_verdict, &call.labels, &audit);
                 let _ = validate_audit(&call.transcript, &audit);
             }
             Err(err) => {
@@ -106,8 +112,41 @@ async fn main() -> anyhow::Result<()> {
         };
         println!("{key},{agreement:.3},{matched},{total}");
     }
+    println!();
+    println!("verdict,agreement,matched,total");
+    for key in ["pass", "fail", "not_applicable"] {
+        let (matched, total) = by_verdict[key];
+        let agreement = if total == 0 {
+            0.0
+        } else {
+            matched as f64 / total as f64
+        };
+        println!("{key},{agreement:.3},{matched},{total}");
+    }
 
     Ok(())
+}
+
+fn tally_verdicts(
+    totals: &mut BTreeMap<&'static str, (u32, u32)>,
+    labels: &BTreeMap<String, GoldLabel>,
+    audit: &shared::AuditResult,
+) {
+    for (key, item) in audit.items() {
+        let Some(gold) = labels.get(key) else {
+            continue;
+        };
+        let bucket = match gold.verdict {
+            Verdict::Pass => "pass",
+            Verdict::Fail => "fail",
+            Verdict::NotApplicable => "not_applicable",
+        };
+        let entry = totals.entry(bucket).or_insert((0, 0));
+        entry.1 += 1;
+        if gold.verdict == item.verdict {
+            entry.0 += 1;
+        }
+    }
 }
 
 fn compare_item(

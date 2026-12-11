@@ -34,7 +34,8 @@ pub async fn insert_audit_facts(transcript: &Transcript, audit: &AuditResult) ->
         clickhouse_url(),
         urlencoding("INSERT INTO audit_facts FORMAT JSONEachRow")
     );
-    let day = transcript.started_at.date_naive();
+    let dhaka = chrono::FixedOffset::east_opt(6 * 3600).expect("dhaka offset");
+    let day = transcript.started_at.with_timezone(&dhaka).date_naive();
     let started_at = transcript
         .started_at
         .with_timezone(&chrono::Utc)

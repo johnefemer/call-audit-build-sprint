@@ -3,9 +3,10 @@ import type { CallSummary } from '../types'
 type CallsTableProps = {
   calls: CallSummary[]
   onOpenCall: (callId: string) => void
+  emptyLabel?: string
 }
 
-export function CallsTable({ calls, onOpenCall }: CallsTableProps) {
+export function CallsTable({ calls, onOpenCall, emptyLabel }: CallsTableProps) {
   return (
     <section className="panel content-panel">
       <table className="calls-table">
@@ -21,7 +22,7 @@ export function CallsTable({ calls, onOpenCall }: CallsTableProps) {
         <tbody>
           {calls.length === 0 ? (
             <tr className="empty-row">
-              <td colSpan={5}>No calls yet. Upload a transcript to get started.</td>
+              <td colSpan={5}>{emptyLabel ?? 'No calls yet. Upload a transcript to get started.'}</td>
             </tr>
           ) : (
             calls.map((c) => (

@@ -52,7 +52,7 @@ Localhost Compose/Vite and live VM + Cloudflare Pages/Actions: [docs/deploy.md](
 
 Command: `cargo run -p evals` over `evals/labelled/set.json` (30 synthetic calls labelled from `docs/qa-policy.md`; see [evals/README.md](evals/README.md)).
 
-Measured run: **29/30** calls scored (`E025` failed on a transient model HTTP error). Model: **gpt-4o-mini**. Average cost per scored call: **$0.000265**.
+Measured run: **29/30** calls scored (`E025` failed on a transient model HTTP error). Model: **gpt-4o-mini**. Average cost per scored call: **$0.000265**. That run predates the per-verdict table. `cargo run -p evals` now also prints agreement for `pass`, `fail`, and `not_applicable`. Re-run before freeze and paste that table here.
 
 | Checklist item | Agreement |
 |---|---|
@@ -65,11 +65,15 @@ Measured run: **29/30** calls scored (`E025` failed on a transient model HTTP er
 
 ## Known gaps
 
+- Live VM / Cloudflare Pages / Actions secret wiring still depends on provided access. Compose, nginx, and a test+clippy workflow are in-repo; the SSH/Pages deploy steps are not connected.
+- Dashboard reads Postgres `latest_audits` (business days in Asia/Dhaka). The worker also writes ClickHouse facts; the API does not query ClickHouse yet.
+- Call score is passes / applicable items. `docs/qa-policy.md` does not define a numeric score.
+- A long model outage retries three times in the worker, then marks the call `failed` without requeue. Uploads still succeed. A two-hour wait-without-second-audit path is not implemented.
+- One worker is below the peak-hour design rate in the RFC (about 18 calls/minute). No VM load test yet.
+- Per-verdict agreement is implemented in `evals` and still needs a fresh measured run in this README.
+- Eval agreement is weaker on `identity_check` / `issue_restated`.
 - Optionals deferred: Bangla/mixed UX, audit Q&A box, audio/STT.
-- Live VM / Cloudflare Pages / Actions secret wiring depends on provided access (Compose + workflow scaffold are in-repo).
-- Dashboard pass-rate reads Postgres for MVP; worker also writes ClickHouse facts for later scale.
-- Model hard-failures mark the call `failed` without multi-attempt requeue/backoff (schema failures use repair → `human_review`).
-- Eval agreement is weaker on `identity_check` / `issue_restated`; next step would be prompt/few-shot tightening and richer fail/N/A examples.
+- Set B / Set C are not in this delivery. Hiring contact confirmed personal-branch Set A work without an `integration` branch.
 
 ## Branches
 

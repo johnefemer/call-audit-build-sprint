@@ -16,6 +16,7 @@ import { Sidebar } from './components/Sidebar'
 import { Topbar } from './components/Topbar'
 import { UploadForm } from './components/UploadForm'
 import type { Analytics, CallDetail, CallSummary, NavTarget, Role, View } from './types'
+import type { UploadResult } from './api'
 import { buildDashboardStats } from './utils/analytics'
 
 export default function App() {
@@ -32,6 +33,7 @@ export default function App() {
   const [username, setUsername] = useState('supervisor')
   const [password, setPassword] = useState('supervisor')
   const [uploadText, setUploadText] = useState('')
+  const [uploadNotice, setUploadNotice] = useState('')
   const [highlight, setHighlight] = useState<number[]>([])
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
@@ -42,8 +44,10 @@ export default function App() {
       ? 'Calls'
       : view === 'detail'
         ? 'Call detail'
-        : view === 'upload'
-          ? 'Upload'
+      : view === 'upload'
+        ? 'Upload'
+        : view === 'review'
+          ? 'Review queue'
           : 'Analytics'
 
   async function login(e: FormEvent) {
@@ -104,10 +108,11 @@ export default function App() {
     setError('')
     try {
       const payload = JSON.parse(uploadText)
-      await uploadCalls(token, payload)
+      const result = await uploadCalls(token, payload)
       setUploadText('')
+      setUploadNotice(formatUpload(result))
       await loadCalls()
-      setView('list')
+      setView(result.held.length > 0 ? 'review' : 'list')
     } catch (err) {
       setError(
         err instanceof SyntaxError
@@ -126,6 +131,10 @@ export default function App() {
 
   const evidenceSet = useMemo(() => new Set(highlight), [highlight])
   const dashboardStats = useMemo(() => buildDashboardStats(analytics), [analytics])
+  const reviewCalls = useMemo(
+    () => calls.filter((call) => call.status === 'human_review' || call.status === 'held'),
+    [calls],
+  )
 
   function goTo(next: NavTarget) {
     setSidebarOpen(false)
@@ -181,8 +190,17 @@ export default function App() {
           {view === 'upload' && (
             <UploadForm
               uploadText={uploadText}
+              notice={uploadNotice}
               onUploadTextChange={setUploadText}
               onSubmit={upload}
+            />
+          )}
+
+          {view === 'review' && (
+            <CallsTable
+              calls={reviewCalls}
+              onOpenCall={openCall}
+              emptyLabel="Review queue is empty."
             />
           )}
 
@@ -206,4 +224,18 @@ export default function App() {
       </div>
     </div>
   )
+}
+
+function formatUpload(result: UploadResult) {
+  const held = result.held
+    .map((item) => `${item.call_id ?? `row ${item.index + 1}`}: ${item.reason}`)
+    .join('; ')
+  return [
+    `Accepted ${result.accepted.length}`,
+    `duplicates ${result.duplicates.length}`,
+    `held ${result.held.length}`,
+    held ? `(${held})` : '',
+  ]
+    .filter(Boolean)
+    .join(', ')
 }

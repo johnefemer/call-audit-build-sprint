@@ -20,6 +20,7 @@ Branch code: `yousuf-001`
 | Day 1 | Deploy doc | “deployment doc needed for live testing server” | `docs/deploy.md` + links from README/runbook/AGENTS | Kept placeholder hostnames/secrets only; rejected putting real VM IPs or demo passwords in-repo (public repo rules). Documented Compose-on-VM + Pages + Actions as in brief. |
 | Day 1 | Sample calls | “Add more sample data… new internet connection conversation” | Extended `data/sample-calls.json` with S4–S7 | Kept new-install, upgrade, out-of-policy same-day promise, and unstable-line+billing samples aligned to qa-policy timings (48h / 24h / no on-call refunds). |
 | Day 1 | Freeze prep | Complete pending submission items except git push | `SUBMISSION_NOTE.md`, `/metrics`, ingest enqueue unit test, eval docs, README report | Kept personal-branch-only submission path per hiring contact. Rejected inventing live hostnames. Softened earlier claim of “DB upsert unit tests” — replaced with `should_enqueue_audit` unit test + schema validation tests + manual duplicate-upload check. |
+| Day 2 | Remaining Set A gaps | Personal branch only; implement review queue, hold-on-ingest, verdict agreement, audit history, Dhaka days | Migration `002`, API/worker/web/evals updates, RFC capacity note | Kept call score as passes/applicable because the policy file has no formula. Rejected a fake live deploy and invented hostnames. Left ClickHouse reads and a two-hour requeue as known gaps. |
 
 ## Wrong or Unsafe Output
 
