@@ -6,6 +6,9 @@ on:
       image_tag:
         description: Image tag to deploy
         required: true
+      previous_tag:
+        description: Image tag to restore if health fails
+        required: false
 
 jobs:
   deploy:
@@ -18,8 +21,9 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
           IMAGE_TAG: ${{ inputs.image_tag }}
+          PREVIOUS_TAG: ${{ inputs.previous_tag }}
         run: |
           mkdir -p ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "$DEPLOY_USER@$DEPLOY_HOST" "cd /opt/call-audit && IMAGE_TAG=$IMAGE_TAG docker compose -f infra/compose.yaml -f infra/compose.prod.yaml up -d"
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "$DEPLOY_USER@$DEPLOY_HOST" "cd /opt/call-audit && IMAGE_TAG=$IMAGE_TAG docker compose -f infra/compose.yaml -f infra/compose.prod.yaml pull || true; IMAGE_TAG=$IMAGE_TAG docker compose -f infra/compose.yaml -f infra/compose.prod.yaml up -d; sleep 5; curl -fsS https://127.0.0.1/health || { IMAGE_TAG=$PREVIOUS_TAG docker compose -f infra/compose.yaml -f infra/compose.prod.yaml up -d; exit 1; }"
