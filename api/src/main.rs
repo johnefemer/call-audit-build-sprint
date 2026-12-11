@@ -34,6 +34,7 @@ fn app(state: Option<AppState>) -> Router {
                 .route("/stats/items", get(routes::stats_items))
                 .route("/stats/agents", get(routes::stats_agents))
                 .route("/stats/days", get(routes::stats_days))
+                .route("/metrics", get(routes::metrics))
                 .route("/openapi.json", get(openapi))
                 .route("/docs", get(docs))
                 .with_state(state),
@@ -80,7 +81,8 @@ async fn openapi() -> Json<Value> {
             "/calls/{id}": { "get": { "responses": { "200": { "description": "detail" }, "404": { "description": "missing" } } } },
             "/stats/items": { "get": { "responses": { "200": { "description": "pass rate by item" } } } },
             "/stats/agents": { "get": { "responses": { "200": { "description": "pass rate by agent" } } } },
-            "/stats/days": { "get": { "responses": { "200": { "description": "pass rate by day" } } } }
+            "/stats/days": { "get": { "responses": { "200": { "description": "pass rate by day" } } } },
+            "/metrics": { "get": { "responses": { "200": { "description": "counts, latency and cost" }, "401": { "description": "unauthorized" } } } }
         }
     }))
 }
@@ -654,6 +656,27 @@ mod tests {
         let bytes = response.into_body().collect().await.unwrap().to_bytes();
         let body = String::from_utf8(bytes.to_vec()).unwrap();
         assert!(body.contains("/openapi.json"));
+    }
+
+    #[tokio::test]
+    async fn metrics_returns_counts() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let token = state.supervisor_token.clone();
+        let (status, body) = send(
+            app(Some(state)),
+            "GET",
+            "/metrics",
+            Some(&token),
+            Body::empty(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(body["done"].as_i64().unwrap_or(-1) >= 0);
+        assert!(body.get("avg_latency_ms").is_some());
+        assert!(body.get("avg_cost_usd").is_some());
     }
 
     #[tokio::test]

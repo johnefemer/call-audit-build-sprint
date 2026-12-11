@@ -220,6 +220,16 @@ pub async fn get_call(
     })))
 }
 
+pub async fn metrics(
+    State(state): State<AppState>,
+    user: AuthUser,
+) -> Result<Json<Value>, Response> {
+    let row = repo::metrics(&state.pool, user.agent_filter())
+        .await
+        .map_err(internal)?;
+    Ok(Json(json!(row)))
+}
+
 pub async fn stats_items(
     State(state): State<AppState>,
     user: AuthUser,

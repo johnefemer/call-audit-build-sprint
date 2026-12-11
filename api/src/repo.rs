@@ -417,6 +417,52 @@ pub async fn save_audit_outcome(
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
+pub struct MetricsRow {
+    pub done: i64,
+    pub needs_review: i64,
+    pub failed: i64,
+    pub held: i64,
+    pub avg_latency_ms: Option<f64>,
+    pub avg_cost_usd: Option<f64>,
+}
+
+pub async fn metrics(pool: &PgPool, agent_id: Option<&str>) -> Result<MetricsRow> {
+    let row: (i64, i64, i64, Option<f64>, Option<f64>) = sqlx::query_as(
+        r#"
+        SELECT
+            COUNT(*) FILTER (WHERE a.status = 'done'),
+            COUNT(*) FILTER (WHERE a.status = 'needs_review'),
+            COUNT(*) FILTER (WHERE a.status = 'failed'),
+            AVG(a.latency_ms)::float8,
+            AVG(a.cost_usd)::float8
+        FROM audits a
+        JOIN calls c ON c.call_id = a.call_id
+        WHERE ($1::text IS NULL OR c.agent_id = $1)
+        "#,
+    )
+    .bind(agent_id)
+    .fetch_one(pool)
+    .await
+    .context("metrics query")?;
+    let held: (i64,) = if agent_id.is_none() {
+        sqlx::query_as("SELECT count(*) FROM held_calls")
+            .fetch_one(pool)
+            .await
+            .context("held count")?
+    } else {
+        (0,)
+    };
+    Ok(MetricsRow {
+        done: row.0,
+        needs_review: row.1,
+        failed: row.2,
+        held: held.0,
+        avg_latency_ms: row.3,
+        avg_cost_usd: row.4,
+    })
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
 pub struct RateRow {
     pub key: String,
     pub pass_rate: Option<f64>,
