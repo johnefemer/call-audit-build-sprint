@@ -73,6 +73,8 @@ export function App() {
     api(`/calls?page=${page}&page_size=20`, token).then((result) => {
       if (result.status === 200) setCalls(result.body.calls ?? []);
     });
+    const callId = new URLSearchParams(window.location.search).get("call");
+    if (callId) openCall(callId);
   }, [token, view, page]);
 
   async function openCall(callId: string) {
