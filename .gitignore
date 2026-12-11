@@ -28,3 +28,4 @@ __pycache__/
 # Logs and local data
 *.log
 data/local/
+evals/report.md

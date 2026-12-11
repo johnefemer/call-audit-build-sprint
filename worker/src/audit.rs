@@ -5,7 +5,6 @@ use shared::{
 
 pub const PROMPT_VERSION: &str = "1";
 
-#[allow(dead_code)]
 pub fn cost_usd(tokens_in: i64, tokens_out: i64) -> f64 {
     (tokens_in as f64 * 0.15 + tokens_out as f64 * 0.60) / 1_000_000.0
 }
