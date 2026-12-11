@@ -23,6 +23,8 @@ npm run dev
 
 `GET /health` returns `{"status":"ok"}`.
 
+`GET /metrics` needs a token. It returns done, review, failed and held counts, plus average latency and average cost. An agent sees only that agent's calls.
+
 ## Stuck jobs
 
 Audits stay `queued` while the worker is down or the model is unavailable. After the worker returns, it reads the stream again. The sweeper republishes audits still queued after five minutes.
