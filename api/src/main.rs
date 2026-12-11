@@ -451,6 +451,59 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn repeated_sample_upload_keeps_the_same_audit() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let token = state.supervisor_token.clone();
+        let raw = std::fs::read_to_string(
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../data/sample-calls.json"),
+        )
+        .expect("read sample calls");
+        let mut calls: Value = serde_json::from_str(&raw).expect("parse sample calls");
+        let suffix = uuid::Uuid::new_v4().to_string();
+        if let Some(items) = calls.as_array_mut() {
+            for item in items {
+                if let Some(id) = item.get("call_id").and_then(|value| value.as_str()) {
+                    item["call_id"] = json!(format!("{id}-{suffix}"));
+                }
+            }
+        }
+        let body = calls.to_string();
+        let (status, first) = send(
+            app(Some(state.clone())),
+            "POST",
+            "/calls",
+            Some(&token),
+            Body::from(body.clone()),
+        )
+        .await;
+        assert_eq!(status, StatusCode::ACCEPTED);
+        let (status, second) = send(
+            app(Some(state)),
+            "POST",
+            "/calls",
+            Some(&token),
+            Body::from(body),
+        )
+        .await;
+        assert_eq!(status, StatusCode::ACCEPTED);
+        let first_ids: Vec<_> = first["results"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| row["audit_id"].clone())
+            .collect();
+        let second_rows = second["results"].as_array().unwrap();
+        assert_eq!(first_ids.len(), second_rows.len());
+        for (index, row) in second_rows.iter().enumerate() {
+            assert_eq!(row["status"], "duplicate");
+            assert_eq!(row["audit_id"], first_ids[index]);
+        }
+    }
+
+    #[tokio::test]
     async fn agent_cannot_read_other_agent_call() {
         let Some(state) = state().await else {
             eprintln!("skip: database or redis not set");
