@@ -1,51 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+}
+
 body {
   margin: 0;
-  font-family: Georgia, serif;
-  background: #f6f3ee;
-  color: #1d1a16;
-}
-
-main {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 24px;
-}
-
-nav {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-td,
-th {
-  border-bottom: 1px solid #d8d0c6;
-  text-align: left;
-  padding: 8px;
-}
-
-.evidence {
-  background: #f3d58a;
-}
-
-.card {
-  background: white;
-  padding: 16px;
-  margin-bottom: 16px;
+  min-height: 100vh;
+  background: #f4f6f8;
+  color: #14202b;
 }
