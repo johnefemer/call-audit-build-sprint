@@ -181,6 +181,15 @@ export function App() {
 
       {view === "upload" && (
         <form className="card" onSubmit={upload}>
+          <input
+            type="file"
+            accept="application/json,.json"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              file.text().then(setUploadText);
+            }}
+          />
           <textarea rows={12} cols={70} value={uploadText} onChange={(event) => setUploadText(event.target.value)} />
           <button type="submit">Upload</button>
           {uploadResult && <pre>{uploadResult}</pre>}
