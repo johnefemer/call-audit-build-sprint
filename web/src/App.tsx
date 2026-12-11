@@ -124,8 +124,9 @@ function NavButton({
 
 export function App() {
   const [token, setToken] = useState("");
-  const [draft, setDraft] = useState("");
-  const [showToken, setShowToken] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<Role | null>(null);
   const [view, setView] = useState<"list" | "upload" | "dashboard">("list");
   const [calls, setCalls] = useState<CallListItem[]>([]);
@@ -139,17 +140,32 @@ export function App() {
   async function login(event: FormEvent) {
     event.preventDefault();
     try {
-      const result = await api("/me", draft);
-      if (result.status !== 200) {
+      const response = await fetch(`${API}/login`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (response.status !== 200) {
         setError("Login failed");
         return;
       }
-      setToken(draft);
-      setRole(result.body.role);
+      setToken(body.token);
+      setRole(body.role);
+      setPassword("");
       setError("");
     } catch {
       setError("Login failed");
     }
+  }
+
+  async function logout() {
+    if (token) {
+      await api("/logout", token, { method: "POST" }).catch(() => undefined);
+    }
+    setToken("");
+    setRole(null);
+    setDetail(null);
   }
 
   useEffect(() => {
@@ -213,29 +229,42 @@ export function App() {
             </span>
             <div>
               <h1 className="text-xl font-semibold tracking-tight">Call Audit</h1>
-              <p className="text-sm text-slate-500">Sign in with a supervisor or agent token.</p>
+              <p className="text-sm text-slate-500">Sign in with your username and password.</p>
             </div>
           </div>
-          <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="token">
-            Token
+          <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="username">
+            Username
+          </label>
+          <div className="mb-4 flex items-center gap-2 rounded-lg bg-slate-50 px-3 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-teal-600">
+            <UserRound className="size-4 shrink-0 text-slate-400" aria-hidden />
+            <input
+              id="username"
+              className="w-full bg-transparent py-2.5 text-sm outline-none"
+              autoComplete="username"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+            />
+          </div>
+          <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="password">
+            Password
           </label>
           <div className="mb-4 flex items-center gap-2 rounded-lg bg-slate-50 px-3 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-teal-600">
             <KeyRound className="size-4 shrink-0 text-slate-400" aria-hidden />
             <input
-              id="token"
+              id="password"
               className="w-full bg-transparent py-2.5 text-sm outline-none"
-              type={showToken ? "text" : "password"}
-              autoComplete="off"
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
             />
             <button
               type="button"
               className="text-slate-500 hover:text-slate-800"
-              onClick={() => setShowToken((value) => !value)}
-              aria-label={showToken ? "Hide token" : "Show token"}
+              onClick={() => setShowPassword((value) => !value)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showToken ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+              {showPassword ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
             </button>
           </div>
           <button
@@ -300,7 +329,7 @@ export function App() {
             </NavButton>
             <button
               type="button"
-              onClick={() => { setToken(""); setRole(null); setDetail(null); }}
+              onClick={() => { void logout(); }}
               className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
             >
               <LogOut className="size-4" aria-hidden />
