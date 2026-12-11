@@ -81,10 +81,23 @@ export function App() {
     else setError("Call not found");
   }
 
+  function describeUpload(status: number, body: Record<string, unknown>) {
+    const rows = Array.isArray(body.results) ? body.results as Record<string, unknown>[] : [body];
+    return rows.map((row) => {
+      const callId = String(row.call_id ?? "");
+      if (row.status === "held") return `${callId}: held. ${String(row.reason ?? "")}`;
+      if (row.status === "duplicate") return `${callId}: duplicate. The earlier audit is unchanged.`;
+      if (row.status === "conflict" || status === 409) return `${callId}: conflict. This call id already has different content.`;
+      if (status === 422) return "The body is not a call or an array of calls.";
+      if (row.status === "queued") return `${callId}: accepted.`;
+      return `${callId}: ${String(row.status ?? status)}`;
+    }).join("\n");
+  }
+
   async function upload(event: FormEvent) {
     event.preventDefault();
     const result = await api("/calls", token, { method: "POST", body: uploadText });
-    setUploadResult(JSON.stringify(result.body, null, 2));
+    setUploadResult(describeUpload(result.status, result.body));
   }
 
   async function loadStats() {
