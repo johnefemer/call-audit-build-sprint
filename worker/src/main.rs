@@ -122,8 +122,55 @@ async fn claim_stale(client: &redis::Client, pool: &PgPool, consumer: &str) -> R
         .arg(5)
         .query_async(&mut conn)
         .await?;
-    let _ = (pool, reply);
+    for (id, audit_id) in claimed_jobs(&reply) {
+        if let Err(err) = process(pool, audit_id).await {
+            tracing::error!(error = %err, "claimed audit failed");
+            let _ = mark_review(pool, audit_id).await;
+        }
+        let _ = ack(client, &id).await;
+    }
     Ok(())
+}
+
+fn claimed_jobs(reply: &redis::Value) -> Vec<(String, uuid::Uuid)> {
+    let redis::Value::Array(parts) = reply else {
+        return Vec::new();
+    };
+    let Some(redis::Value::Array(entries)) = parts.get(1) else {
+        return Vec::new();
+    };
+    let mut jobs = Vec::new();
+    for entry in entries {
+        let redis::Value::Array(pair) = entry else {
+            continue;
+        };
+        let Some(id) = value_text(pair.first()) else {
+            continue;
+        };
+        let Some(redis::Value::Array(fields)) = pair.get(1) else {
+            continue;
+        };
+        let mut audit_id = None;
+        let mut index = 0;
+        while index + 1 < fields.len() {
+            if value_text(fields.get(index)).as_deref() == Some("audit_id") {
+                audit_id = value_text(fields.get(index + 1));
+            }
+            index += 2;
+        }
+        if let Some(audit_id) = audit_id.and_then(|value| uuid::Uuid::parse_str(&value).ok()) {
+            jobs.push((id, audit_id));
+        }
+    }
+    jobs
+}
+
+fn value_text(value: Option<&redis::Value>) -> Option<String> {
+    match value? {
+        redis::Value::BulkString(bytes) => String::from_utf8(bytes.clone()).ok(),
+        redis::Value::SimpleString(text) => Some(text.clone()),
+        _ => None,
+    }
 }
 
 async fn ack(client: &redis::Client, id: &str) -> Result<()> {
