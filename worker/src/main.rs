@@ -27,6 +27,12 @@ async fn main() -> Result<()> {
     let client = redis::Client::open(redis_url).context("open redis")?;
     ensure_group(&client).await?;
     let consumer = format!("worker-{}", std::process::id());
+    let limit = std::env::var("WORKER_CONCURRENCY")
+        .ok()
+        .and_then(|value| value.parse::<usize>().ok())
+        .unwrap_or(4)
+        .max(1);
+    let slots = std::sync::Arc::new(tokio::sync::Semaphore::new(limit));
     tracing::info!("worker started");
     loop {
         if let Err(err) = claim_stale(&client, &pool, &consumer).await {
@@ -34,11 +40,17 @@ async fn main() -> Result<()> {
         }
         match read_job(&client, &consumer).await {
             Ok(Some((id, audit_id))) => {
-                if let Err(err) = process(&pool, audit_id).await {
-                    tracing::error!(error = %err, "audit failed");
-                    let _ = mark_review(&pool, audit_id).await;
-                }
-                let _ = ack(&client, &id).await;
+                let permit = slots.clone().acquire_owned().await?;
+                let pool = pool.clone();
+                let client = client.clone();
+                tokio::spawn(async move {
+                    let _permit = permit;
+                    if let Err(err) = process(&pool, audit_id).await {
+                        tracing::error!(error = %err, "audit failed");
+                        let _ = mark_review(&pool, audit_id).await;
+                    }
+                    let _ = ack(&client, &id).await;
+                });
             }
             Ok(None) => {}
             Err(err) => {
