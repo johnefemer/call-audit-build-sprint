@@ -43,11 +43,22 @@ fn app(state: Option<AppState>) -> Router {
     };
 
     let origin = std::env::var("WEB_ORIGIN").unwrap_or_else(|_| "http://127.0.0.1:5173".into());
+    let mut origins = vec![HeaderValue::from_str(&origin)
+        .unwrap_or_else(|_| HeaderValue::from_static("http://127.0.0.1:5173"))];
+    let counterpart = if origin.contains("://127.0.0.1") {
+        origin.replacen("://127.0.0.1", "://localhost", 1)
+    } else if origin.contains("://localhost") {
+        origin.replacen("://localhost", "://127.0.0.1", 1)
+    } else {
+        String::new()
+    };
+    if let Ok(value) = HeaderValue::from_str(&counterpart) {
+        if !counterpart.is_empty() && !origins.contains(&value) {
+            origins.push(value);
+        }
+    }
     let cors = CorsLayer::new()
-        .allow_origin(AllowOrigin::exact(
-            HeaderValue::from_str(&origin)
-                .unwrap_or_else(|_| HeaderValue::from_static("http://127.0.0.1:5173")),
-        ))
+        .allow_origin(AllowOrigin::list(origins))
         .allow_methods([Method::GET, Method::POST, Method::OPTIONS])
         .allow_headers([
             axum::http::header::AUTHORIZATION,
