@@ -49,6 +49,7 @@ export function App() {
   const [role, setRole] = useState<Role | null>(null);
   const [view, setView] = useState<"list" | "upload" | "dashboard">("list");
   const [calls, setCalls] = useState<CallListItem[]>([]);
+  const [page, setPage] = useState(1);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [uploadText, setUploadText] = useState("");
   const [uploadResult, setUploadResult] = useState("");
@@ -69,10 +70,10 @@ export function App() {
 
   useEffect(() => {
     if (!token) return;
-    api("/calls", token).then((result) => {
+    api(`/calls?page=${page}&page_size=20`, token).then((result) => {
       if (result.status === 200) setCalls(result.body.calls ?? []);
     });
-  }, [token, view]);
+  }, [token, view, page]);
 
   async function openCall(callId: string) {
     const result = await api(`/calls/${callId}`, token);
@@ -147,6 +148,14 @@ export function App() {
             ))}
           </tbody>
         </table>
+      )}
+
+      {view === "list" && !detail && (
+        <p>
+          <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+          <span> Page {page} </span>
+          <button type="button" disabled={calls.length < 20} onClick={() => setPage(page + 1)}>Next</button>
+        </p>
       )}
 
       {detail && (
