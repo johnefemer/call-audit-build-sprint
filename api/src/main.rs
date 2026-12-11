@@ -416,6 +416,41 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn upload_accepts_export_shaped_call() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let token = state.supervisor_token.clone();
+        let call_id = format!("T-{}", uuid::Uuid::new_v4());
+        let body = format!(
+            r#"{{
+              "call_id": "{call_id}",
+              "agent_id": "A-01",
+              "agent_name": "Farhana",
+              "customer_id": "TN-48213",
+              "started_at": "2026-11-27T09:12:00+06:00",
+              "language": "en",
+              "note": "Line fault.",
+              "turns": [
+                {{"n": 1, "speaker": "agent", "text": "Thank you for calling Tarango Net. This is Farhana."}},
+                {{"n": 2, "speaker": "customer", "text": "My internet is down."}}
+              ]
+            }}"#
+        );
+        let (status, value) = send(
+            app(Some(state)),
+            "POST",
+            "/calls",
+            Some(&token),
+            Body::from(body),
+        )
+        .await;
+        assert_eq!(status, StatusCode::ACCEPTED);
+        assert_eq!(value["status"], "queued");
+    }
+
+    #[tokio::test]
     async fn agent_cannot_read_other_agent_call() {
         let Some(state) = state().await else {
             eprintln!("skip: database or redis not set");
