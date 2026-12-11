@@ -504,6 +504,27 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn list_calls_returns_the_requested_page() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let token = state.supervisor_token.clone();
+        let (status, body) = send(
+            app(Some(state)),
+            "GET",
+            "/calls?page=1&page_size=2",
+            Some(&token),
+            Body::empty(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["page"], 1);
+        assert_eq!(body["page_size"], 2);
+        assert!(body["calls"].as_array().unwrap().len() <= 2);
+    }
+
+    #[tokio::test]
     async fn agent_cannot_read_other_agent_call() {
         let Some(state) = state().await else {
             eprintln!("skip: database or redis not set");
