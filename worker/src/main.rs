@@ -3,7 +3,7 @@ mod audit;
 use std::time::Instant;
 
 use anyhow::{Context, Result};
-use audit::{build_prompt, checked, local_audit, PROMPT_VERSION};
+use audit::{build_prompt, checked, cost_usd, local_audit, PROMPT_VERSION};
 use shared::{policy_version_for, AuditResult, Call};
 use sqlx::postgres::PgPoolOptions;
 use sqlx::types::Json;
@@ -247,6 +247,11 @@ async fn process(pool: &PgPool, audit_id: Uuid) -> Result<()> {
     };
 
     let latency = started.elapsed().as_millis() as i64;
+    let cost = if model == "local-rules" {
+        0.0
+    } else {
+        cost_usd(tokens_in, tokens_out)
+    };
     let policy = policy_version_for(call.started_at).to_string();
     match checked_result {
         Some(result) => {
@@ -260,6 +265,7 @@ async fn process(pool: &PgPool, audit_id: Uuid) -> Result<()> {
                 latency,
                 tokens_in,
                 tokens_out,
+                cost,
                 Some(&result),
             )
             .await?;
@@ -275,6 +281,7 @@ async fn process(pool: &PgPool, audit_id: Uuid) -> Result<()> {
                 latency,
                 tokens_in,
                 tokens_out,
+                cost,
                 None,
             )
             .await?;
@@ -351,6 +358,7 @@ async fn store(
     latency_ms: i64,
     tokens_in: i64,
     tokens_out: i64,
+    cost: f64,
     result: Option<&AuditResult>,
 ) -> Result<()> {
     sqlx::query(
@@ -370,7 +378,7 @@ async fn store(
     .bind(latency_ms)
     .bind(tokens_in)
     .bind(tokens_out)
-    .bind(0.0_f64)
+    .bind(cost)
     .execute(pool)
     .await?;
 

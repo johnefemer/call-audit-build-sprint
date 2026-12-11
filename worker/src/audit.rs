@@ -5,6 +5,11 @@ use shared::{
 
 pub const PROMPT_VERSION: &str = "1";
 
+#[allow(dead_code)]
+pub fn cost_usd(tokens_in: i64, tokens_out: i64) -> f64 {
+    (tokens_in as f64 * 0.15 + tokens_out as f64 * 0.60) / 1_000_000.0
+}
+
 pub fn build_prompt(call: &Call, repair: Option<&str>) -> String {
     let version = policy_version_for(call.started_at);
     let hours = technician_visit_hours(version);
@@ -269,6 +274,12 @@ mod tests {
                 },
             ],
         }
+    }
+
+    #[test]
+    fn cost_is_zero_when_no_tokens_are_used() {
+        assert_eq!(cost_usd(0, 0), 0.0);
+        assert!(cost_usd(1000, 500) > 0.0);
     }
 
     #[test]
