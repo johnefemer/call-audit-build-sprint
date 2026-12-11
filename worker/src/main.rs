@@ -69,20 +69,25 @@ async fn ensure_group(client: &redis::Client) -> Result<()> {
 
 async fn read_job(client: &redis::Client, consumer: &str) -> Result<Option<(String, Uuid)>> {
     let mut conn = client.get_multiplexed_async_connection().await?;
-    let reply: redis::streams::StreamReadReply = redis::cmd("XREADGROUP")
-        .arg("GROUP")
-        .arg(GROUP)
-        .arg(consumer)
-        .arg("COUNT")
-        .arg(1)
-        .arg("BLOCK")
-        .arg(5000)
-        .arg("STREAMS")
-        .arg(STREAM)
-        .arg(">")
-        .query_async(&mut conn)
-        .await?;
-    Ok(parse_reply(reply))
+    let reply: Result<redis::streams::StreamReadReply, redis::RedisError> =
+        redis::cmd("XREADGROUP")
+            .arg("GROUP")
+            .arg(GROUP)
+            .arg(consumer)
+            .arg("COUNT")
+            .arg(1)
+            .arg("BLOCK")
+            .arg(5000)
+            .arg("STREAMS")
+            .arg(STREAM)
+            .arg(">")
+            .query_async(&mut conn)
+            .await;
+    match reply {
+        Ok(reply) => Ok(parse_reply(reply)),
+        Err(err) if err.to_string().contains("timed out") => Ok(None),
+        Err(err) => Err(err.into()),
+    }
 }
 
 fn parse_reply(reply: redis::streams::StreamReadReply) -> Option<(String, Uuid)> {
