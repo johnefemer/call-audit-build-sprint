@@ -247,7 +247,7 @@ async fn process(pool: &PgPool, audit_id: Uuid) -> Result<()> {
     };
 
     let latency = started.elapsed().as_millis() as i64;
-    let cost = if model == "local-rules" {
+    let cost = if model == "local-rules" || model == "openrouter/free" || model.ends_with(":free") {
         0.0
     } else {
         cost_usd(tokens_in, tokens_out)
@@ -295,8 +295,15 @@ async fn call_model(
     repair: Option<&str>,
 ) -> Result<(AuditResult, String, String, i64, i64)> {
     let key = std::env::var("LLM_API_KEY")?;
-    let model = std::env::var("LLM_MODEL").unwrap_or_else(|_| "gpt-4o-mini".into());
-    let base = std::env::var("LLM_BASE_URL").unwrap_or_else(|_| "https://api.openai.com/v1".into());
+    let model = std::env::var("LLM_MODEL")
+        .ok()
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| "openrouter/free".into());
+    let base = std::env::var("LLM_BASE_URL")
+        .ok()
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| "https://openrouter.ai/api/v1".into());
+    let base = base.trim_end_matches('/').to_string();
     let prompt = build_prompt(call, repair);
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(MODEL_TIMEOUT_SECS))
@@ -333,6 +340,12 @@ async fn call_model(
     let content = body["choices"][0]["message"]["content"]
         .as_str()
         .context("model content")?;
+    let content = content
+        .trim()
+        .trim_start_matches("```json")
+        .trim_start_matches("```")
+        .trim_end_matches("```")
+        .trim();
     let result: AuditResult = serde_json::from_str(content)?;
     let tokens_in = body["usage"]["prompt_tokens"].as_i64().unwrap_or(0);
     let tokens_out = body["usage"]["completion_tokens"].as_i64().unwrap_or(0);
