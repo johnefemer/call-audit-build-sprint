@@ -227,6 +227,15 @@ pub fn local_audit(call: &Call) -> AuditResult {
     }
 }
 
+#[allow(dead_code)]
+pub const MODEL_TIMEOUT_SECS: u64 = 30;
+
+#[allow(dead_code)]
+pub fn parse_model_output(call: &Call, raw: &str) -> Result<AuditResult, String> {
+    let result: AuditResult = serde_json::from_str(raw).map_err(|err| err.to_string())?;
+    checked(call, result)
+}
+
 pub fn checked(call: &Call, result: AuditResult) -> Result<AuditResult, String> {
     validate_audit_result(call, &result).map_err(|errors| {
         errors
@@ -294,5 +303,30 @@ mod tests {
         let call = call();
         let result = local_audit(&call);
         assert!(checked(&call, result).is_ok());
+    }
+
+    #[test]
+    fn bad_model_json_is_rejected() {
+        assert!(parse_model_output(&call(), "{").is_err());
+    }
+
+    #[test]
+    fn missing_model_item_is_rejected() {
+        let raw = r#"{
+          "greeting": {"verdict": "pass", "evidence": [1], "reason": "The agent greeted the caller."}
+        }"#;
+        assert!(parse_model_output(&call(), raw).is_err());
+    }
+
+    #[test]
+    fn evidence_for_a_missing_turn_is_rejected() {
+        let mut result = local_audit(&call());
+        result.greeting.evidence = vec![99];
+        assert!(checked(&call(), result).is_err());
+    }
+
+    #[test]
+    fn model_timeout_is_thirty_seconds() {
+        assert_eq!(MODEL_TIMEOUT_SECS, 30);
     }
 }

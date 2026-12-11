@@ -3,7 +3,7 @@ mod audit;
 use std::time::Instant;
 
 use anyhow::{Context, Result};
-use audit::{build_prompt, checked, cost_usd, local_audit, PROMPT_VERSION};
+use audit::{build_prompt, checked, cost_usd, local_audit, MODEL_TIMEOUT_SECS, PROMPT_VERSION};
 use shared::{policy_version_for, AuditResult, Call};
 use sqlx::postgres::PgPoolOptions;
 use sqlx::types::Json;
@@ -299,7 +299,7 @@ async fn call_model(
     let base = std::env::var("LLM_BASE_URL").unwrap_or_else(|_| "https://api.openai.com/v1".into());
     let prompt = build_prompt(call, repair);
     let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(30))
+        .timeout(std::time::Duration::from_secs(MODEL_TIMEOUT_SECS))
         .build()?;
     let payload = serde_json::json!({
         "model": model,
