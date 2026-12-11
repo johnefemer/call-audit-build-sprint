@@ -1,6 +1,14 @@
 FROM rust:1-bookworm AS build
 WORKDIR /src
-COPY . .
+COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+COPY api/Cargo.toml api/Cargo.toml
+COPY worker/Cargo.toml worker/Cargo.toml
+COPY shared/Cargo.toml shared/Cargo.toml
+COPY evals/Cargo.toml evals/Cargo.toml
+COPY api api
+COPY worker worker
+COPY shared shared
+COPY evals evals
 RUN cargo build --release -p worker
 
 FROM debian:bookworm-slim
