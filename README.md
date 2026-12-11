@@ -47,7 +47,7 @@ The task content is provided for this build only.
 
 ## Run (Set A solution on this branch)
 
-1. Copy `.env.example` to `.env` and fill the local database, Redis, and auth passwords.
+1. Copy `.env.example` to `.env` and fill the local database, Redis, and login passwords.
 2. Start the API and the worker from the repository root:
 
 ```bash
@@ -63,7 +63,7 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL and sign in with the supervisor or agent username and password from `.env`.
+Open the Vite URL and sign in with the supervisor or agent username and password. The API stores those users, their roles, and the static role permissions.
 
 For Cloudflare Pages, run `npm run build` in `web/`. The output is `web/dist`. `web/public/_redirects` sends unknown paths to `index.html`. Set `VITE_API_BASE_URL` at build time to the public API URL. The Pages workflow runs only by hand.
 
@@ -75,11 +75,11 @@ cargo run -p evals
 
 The command prints agreement per checklist item and per verdict for the labelled set in `evals/calls.json`. Labels were written by hand against the policy before any model run. See `evals/LABELLING.md`.
 
-When `LLM_API_KEY` is empty, the worker and this command use local rules. Cost per call is then 0. With a key, the worker calls OpenRouter. The default model is `openrouter/free`. Local and live both read `LLM_API_KEY`, `LLM_MODEL`, and `LLM_BASE_URL` from the environment.
+When `LLM_API_KEY` is empty, the worker and this command use local rules. Cost per call is then 0. With a key, the worker calls the configured model.
 
 ## API docs
 
-`GET /openapi.json` lists the public routes. Open `GET /docs` to view that spec in the browser.
+`GET /openapi.json` lists the public routes.
 
 ## Deploy
 

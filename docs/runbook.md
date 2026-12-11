@@ -23,7 +23,7 @@ npm run dev
 
 `GET /health` returns `{"status":"ok"}`.
 
-`GET /metrics` needs a token. It returns done, review, failed and held counts, plus average latency and average cost. An agent sees only that agent's calls.
+`GET /metrics` needs a signed-in session. It returns done, review, failed and held counts, plus average latency and average cost. An agent sees only that agent's calls.
 
 ## Stuck jobs
 
