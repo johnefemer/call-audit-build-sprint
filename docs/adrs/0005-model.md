@@ -6,7 +6,7 @@
 
 ## Context
 
-The audit needs a model choice. No model key was provided for this build.
+The audit needs a model choice. Local and live both call OpenRouter when `LLM_API_KEY` is set.
 
 ## Options
 
@@ -15,7 +15,7 @@ The audit needs a model choice. No model key was provided for this build.
 
 ## Decision
 
-Use the HTTP model path when a key is present. The default model name is `gpt-4o-mini` unless `LLM_MODEL` is set. With no key, the worker uses local rules and records the model as `local-rules`.
+Use OpenRouter when a key is present. The default base URL is `https://openrouter.ai/api/v1`. The default model is `openrouter/free` unless `LLM_MODEL` is set. The same variable names are used locally and on the server. The key stays in the environment, not in git. With no key, the worker uses local rules and records the model as `local-rules`.
 
 ## Consequences
 

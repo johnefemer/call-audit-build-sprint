@@ -75,7 +75,7 @@ cargo run -p evals
 
 The command prints agreement per checklist item and per verdict for the labelled set in `evals/calls.json`. Labels were written by hand against the policy before any model run. See `evals/LABELLING.md`.
 
-When `LLM_API_KEY` is empty, the worker and this command use local rules. Cost per call is then 0. With a key, the worker calls the configured model.
+When `LLM_API_KEY` is empty, the worker and this command use local rules. Cost per call is then 0. With a key, the worker calls OpenRouter. The default model is `openrouter/free`. Local and live both read `LLM_API_KEY`, `LLM_MODEL`, and `LLM_BASE_URL` from the environment.
 
 ## API docs
 

@@ -5,7 +5,7 @@ Backend runs on one Oracle Cloud Always Free VM. Frontend runs on Cloudflare Pag
 No address, password, or key belongs in this file.
 
 1. Build the api and worker images for the VM architecture.
-2. Copy compose files and nginx config to the VM. Keep `.env` on the server only.
+2. Copy compose files and nginx config to the VM. Keep `.env` on the server only. Set `LLM_API_KEY`, `LLM_MODEL`, and `LLM_BASE_URL` there for OpenRouter.
 3. Place the origin certificate in `infra/certs` on the server.
 4. Start Postgres and Redis, then api, worker, and nginx.
 5. Check `GET /health` over HTTPS.
