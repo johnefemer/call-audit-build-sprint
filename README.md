@@ -44,3 +44,46 @@ Feel free to improvise. Within the stack and the operating constraints in the br
 - Questions go to the contact named in your invitation. Do not use public issues for questions about access or credentials.
 
 The task content is provided for this build only.
+
+## Run (Set A solution on this branch)
+
+1. Copy `.env.example` to `.env` and fill the local database, Redis, and auth passwords.
+2. Start the API and the worker from the repository root:
+
+```bash
+cargo run -p api
+cargo run -p worker
+```
+
+3. Start the web app:
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open the Vite URL and sign in with the supervisor or agent username and password from `.env`.
+
+## Evaluation
+
+```bash
+cargo run -p evals
+```
+
+The command prints agreement per checklist item and per verdict for the labelled set in `evals/calls.json`. Labels were written by hand against the policy before any model run. See `evals/LABELLING.md`.
+
+When `LLM_API_KEY` is empty, the worker and this command use local rules. Cost per call is then 0. With a key, the worker calls the configured model.
+
+## API docs
+
+`GET /openapi.json` lists the public routes.
+
+## Deploy
+
+Backend files are in `infra/`. The planned host is an Oracle Cloud Always Free VM. The web build is meant for Cloudflare Pages. Workflows run only when started by hand. See `infra/DEPLOY.md`.
+
+## Known gaps
+
+- Live deploy is not done until the VM and Pages project exist.
+- Model agreement and cost against a hosted model are not fully measured; evals score with local rules when no key is set.
