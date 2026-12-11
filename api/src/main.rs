@@ -18,9 +18,6 @@ use tower_http::cors::{AllowOrigin, CorsLayer};
 pub struct AppState {
     pub pool: PgPool,
     pub redis: redis::Client,
-    pub supervisor_token: String,
-    pub agent_token: String,
-    pub agent_id: String,
 }
 
 fn app(state: Option<AppState>) -> Router {
@@ -28,6 +25,8 @@ fn app(state: Option<AppState>) -> Router {
     let router = if let Some(state) = state {
         router.merge(
             Router::new()
+                .route("/login", post(routes::login))
+                .route("/logout", post(routes::logout))
                 .route("/me", get(routes::me))
                 .route("/calls", post(routes::upload).get(routes::list_calls))
                 .route("/calls/{id}", get(routes::get_call))
@@ -73,7 +72,9 @@ async fn openapi() -> Json<Value> {
         "info": { "title": "Call Audit API", "version": "0.1.0" },
         "paths": {
             "/health": { "get": { "responses": { "200": { "description": "ok" } } } },
-            "/me": { "get": { "responses": { "200": { "description": "role" }, "401": { "description": "unauthorized" } } } },
+            "/login": { "post": { "responses": { "200": { "description": "session" }, "401": { "description": "unauthorized" } } } },
+            "/logout": { "post": { "responses": { "204": { "description": "signed out" }, "401": { "description": "unauthorized" } } } },
+            "/me": { "get": { "responses": { "200": { "description": "role and permissions" }, "401": { "description": "unauthorized" } } } },
             "/calls": {
                 "post": { "responses": { "200": { "description": "duplicate" }, "202": { "description": "accepted" }, "409": { "description": "conflict" }, "422": { "description": "malformed" } } },
                 "get": { "responses": { "200": { "description": "list" }, "401": { "description": "unauthorized" } } }
@@ -114,19 +115,14 @@ async fn main() -> anyhow::Result<()> {
         } else {
             let pool = db::connect(&url).await?;
             db::migrate(&pool).await?;
+            auth::ensure_users(&pool).await?;
             tracing::info!("database migrations applied");
             let redis_url = std::env::var("REDIS_URL").unwrap_or_default();
             let redis = queue::connect(&redis_url).await?;
             if let Err(err) = queue::ensure_group(&redis).await {
                 tracing::error!(error = %err, "redis group setup failed");
             }
-            let state = AppState {
-                pool,
-                redis,
-                supervisor_token: std::env::var("API_TOKEN_SUPERVISOR").unwrap_or_default(),
-                agent_token: std::env::var("API_TOKEN_AGENT").unwrap_or_default(),
-                agent_id: std::env::var("API_AGENT_ID").unwrap_or_else(|_| "A-01".into()),
-            };
+            let state = AppState { pool, redis };
             tokio::spawn(sweep(state.clone()));
             Some(state)
         }
@@ -160,17 +156,34 @@ mod tests {
         let redis_url = std::env::var("REDIS_URL").ok().filter(|u| !u.is_empty())?;
         let pool = db::connect(&url).await.expect("connect");
         db::migrate(&pool).await.expect("migrate");
+        auth::ensure_users(&pool).await.expect("seed users");
         let redis = queue::connect(&redis_url).await.expect("redis");
         let _ = queue::ensure_group(&redis).await;
-        Some(AppState {
-            pool,
-            redis,
-            supervisor_token: std::env::var("API_TOKEN_SUPERVISOR")
-                .unwrap_or_else(|_| "local-supervisor-token".into()),
-            agent_token: std::env::var("API_TOKEN_AGENT")
-                .unwrap_or_else(|_| "local-agent-token".into()),
-            agent_id: std::env::var("API_AGENT_ID").unwrap_or_else(|_| "A-01".into()),
-        })
+        Some(AppState { pool, redis })
+    }
+
+    async fn session(state: &AppState, agent: bool) -> String {
+        let username = if agent {
+            std::env::var("AUTH_AGENT_USERNAME").unwrap_or_else(|_| "agent".into())
+        } else {
+            std::env::var("AUTH_SUPERVISOR_USERNAME").unwrap_or_else(|_| "supervisor".into())
+        };
+        let password = if agent {
+            std::env::var("AUTH_AGENT_PASSWORD").unwrap_or_default()
+        } else {
+            std::env::var("AUTH_SUPERVISOR_PASSWORD").unwrap_or_default()
+        };
+        let body = json!({ "username": username, "password": password }).to_string();
+        let (status, value) = send(
+            app(Some(state.clone())),
+            "POST",
+            "/login",
+            None,
+            Body::from(body),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        value["token"].as_str().unwrap().to_string()
     }
 
     async fn send(
@@ -243,6 +256,34 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn login_rejects_a_wrong_password() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let username =
+            std::env::var("AUTH_SUPERVISOR_USERNAME").unwrap_or_else(|_| "supervisor".into());
+        let body = json!({ "username": username, "password": "wrong-password" }).to_string();
+        let (status, _) = send(app(Some(state)), "POST", "/login", None, Body::from(body)).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+    }
+
+    #[tokio::test]
+    async fn login_returns_role_and_permissions() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let token = session(&state, false).await;
+        let (status, body) =
+            send(app(Some(state)), "GET", "/me", Some(&token), Body::empty()).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["role"], "supervisor");
+        let permissions = body["permissions"].as_array().unwrap();
+        assert!(permissions.iter().any(|item| item == "calls.read_all"));
+    }
+
+    #[tokio::test]
     async fn upload_requires_token() {
         let Some(state) = state().await else {
             eprintln!("skip: database or redis not set");
@@ -265,7 +306,7 @@ mod tests {
             eprintln!("skip: database or redis not set");
             return;
         };
-        let token = state.supervisor_token.clone();
+        let token = session(&state, false).await;
         let call_id = format!("T-{}", uuid::Uuid::new_v4());
         let body = sample(&call_id, "A-01");
         let (status, first) = send(
@@ -298,7 +339,7 @@ mod tests {
             eprintln!("skip: database or redis not set");
             return;
         };
-        let token = state.supervisor_token.clone();
+        let token = session(&state, false).await;
         let call_id = format!("T-{}", uuid::Uuid::new_v4());
         let body = sample(&call_id, "A-01");
         let _ = send(
@@ -327,7 +368,7 @@ mod tests {
             eprintln!("skip: database or redis not set");
             return;
         };
-        let token = state.supervisor_token.clone();
+        let token = session(&state, false).await;
         let call_id = format!("T-{}", uuid::Uuid::new_v4());
         let body = sample(&call_id, "A-01").replace("\"customer\"", "\"ivr\"");
         let (status, value) = send(
@@ -348,7 +389,7 @@ mod tests {
             eprintln!("skip: database or redis not set");
             return;
         };
-        let token = state.supervisor_token.clone();
+        let token = session(&state, false).await;
         let (status, _) = send(
             app(Some(state)),
             "POST",
@@ -366,7 +407,7 @@ mod tests {
             eprintln!("skip: database or redis not set");
             return;
         };
-        let token = state.supervisor_token.clone();
+        let token = session(&state, false).await;
         let call_id = format!("T-{}", uuid::Uuid::new_v4());
         let body = format!(
             r#"{{
@@ -397,7 +438,7 @@ mod tests {
             eprintln!("skip: database or redis not set");
             return;
         };
-        let token = state.supervisor_token.clone();
+        let token = session(&state, false).await;
         let call_id = format!("T-{}", uuid::Uuid::new_v4());
         let body = format!(
             r#"{{
@@ -430,7 +471,7 @@ mod tests {
             eprintln!("skip: database or redis not set");
             return;
         };
-        let token = state.supervisor_token.clone();
+        let token = session(&state, false).await;
         let call_id = format!("T-{}", uuid::Uuid::new_v4());
         let body = format!(
             r#"{{
@@ -465,7 +506,7 @@ mod tests {
             eprintln!("skip: database or redis not set");
             return;
         };
-        let token = state.supervisor_token.clone();
+        let token = session(&state, false).await;
         let raw = std::fs::read_to_string(
             std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../data/sample-calls.json"),
         )
@@ -518,7 +559,7 @@ mod tests {
             eprintln!("skip: database or redis not set");
             return;
         };
-        let token = state.supervisor_token.clone();
+        let token = session(&state, false).await;
         let (status, body) = send(
             app(Some(state)),
             "GET",
@@ -559,7 +600,7 @@ mod tests {
             eprintln!("skip: database or redis not set");
             return;
         };
-        let token = state.supervisor_token.clone();
+        let token = session(&state, false).await;
         let call_id = format!("T-{}", uuid::Uuid::new_v4());
         let body = sample(&call_id, "A-01");
         let (status, first) = send(
@@ -592,7 +633,7 @@ mod tests {
             eprintln!("skip: database or redis not set");
             return;
         };
-        let token = state.supervisor_token.clone();
+        let token = session(&state, false).await;
         let call_id = format!("T-{}", uuid::Uuid::new_v4());
         let (status, body) = send(
             app(Some(state.clone())),
@@ -664,7 +705,7 @@ mod tests {
             eprintln!("skip: database or redis not set");
             return;
         };
-        let token = state.supervisor_token.clone();
+        let token = session(&state, false).await;
         let (status, body) = send(
             app(Some(state)),
             "GET",
@@ -685,8 +726,8 @@ mod tests {
             eprintln!("skip: database or redis not set");
             return;
         };
-        let supervisor = state.supervisor_token.clone();
-        let agent = state.agent_token.clone();
+        let supervisor = session(&state, false).await;
+        let agent = session(&state, true).await;
         let call_id = format!("T-{}", uuid::Uuid::new_v4());
         let _ = send(
             app(Some(state.clone())),

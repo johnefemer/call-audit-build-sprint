@@ -7,10 +7,74 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use shared::{content_hash, validate_call, Call};
 
-use crate::auth::AuthUser;
+use crate::auth::{self, AuthUser};
 use crate::queue;
 use crate::repo::{self, AuditStatus};
 use crate::AppState;
+
+#[derive(Debug, Deserialize)]
+pub struct LoginBody {
+    pub username: String,
+    pub password: String,
+}
+
+pub async fn login(State(state): State<AppState>, Json(body): Json<LoginBody>) -> Response {
+    let row: Option<(uuid::Uuid, String, String, Option<String>)> = match sqlx::query_as(
+        "SELECT id, password_hash, role, agent_id FROM users WHERE username = $1",
+    )
+    .bind(body.username.trim())
+    .fetch_optional(&state.pool)
+    .await
+    {
+        Ok(row) => row,
+        Err(_) => return auth::unauthorized(),
+    };
+    let Some((user_id, password_hash, role, agent_id)) = row else {
+        return auth::unauthorized();
+    };
+    if !auth::password_matches(&body.password, &password_hash) {
+        return auth::unauthorized();
+    }
+    let token = uuid::Uuid::new_v4().to_string();
+    let session_hash = auth::token_hash(&token);
+    if sqlx::query(
+        "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '12 hours')",
+    )
+    .bind(&session_hash)
+    .bind(user_id)
+    .execute(&state.pool)
+    .await
+    .is_err()
+    {
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": "login failed" })),
+        )
+            .into_response();
+    }
+    let permissions = auth::permissions_for(&state.pool, &role)
+        .await
+        .unwrap_or_default();
+    (
+        StatusCode::OK,
+        Json(json!({
+            "token": token,
+            "username": body.username.trim(),
+            "role": role,
+            "agent_id": agent_id,
+            "permissions": permissions,
+        })),
+    )
+        .into_response()
+}
+
+pub async fn logout(State(state): State<AppState>, user: AuthUser) -> StatusCode {
+    let _ = sqlx::query("DELETE FROM sessions WHERE token_hash = $1")
+        .bind(&user.session_hash)
+        .execute(&state.pool)
+        .await;
+    StatusCode::NO_CONTENT
+}
 
 #[derive(Debug, Deserialize)]
 pub struct Page {
@@ -20,15 +84,17 @@ pub struct Page {
 
 pub async fn me(user: AuthUser) -> Json<Value> {
     Json(json!({
-        "role": match user.role {
-            crate::auth::Role::Supervisor => "supervisor",
-            crate::auth::Role::Agent => "agent",
-        },
+        "username": user.username,
+        "role": user.role.as_str(),
         "agent_id": user.agent_id,
+        "permissions": user.permissions,
     }))
 }
 
-pub async fn upload(State(state): State<AppState>, _user: AuthUser, body: Bytes) -> Response {
+pub async fn upload(State(state): State<AppState>, user: AuthUser, body: Bytes) -> Response {
+    if !user.allows("calls.upload") {
+        return auth::forbidden();
+    }
     let parsed: Value = match serde_json::from_slice(&body) {
         Ok(value) => value,
         Err(_) => {
@@ -169,6 +235,9 @@ pub async fn list_calls(
     user: AuthUser,
     Query(page): Query<Page>,
 ) -> Result<Json<Value>, Response> {
+    if !user.can_read_calls() {
+        return Err(auth::forbidden());
+    }
     let page_no = page.page.unwrap_or(1).max(1);
     let page_size = page.page_size.unwrap_or(20).clamp(1, 100);
     let offset = (page_no - 1) * page_size;
@@ -185,6 +254,9 @@ pub async fn get_call(
     user: AuthUser,
     Path(call_id): Path<String>,
 ) -> Result<Json<Value>, Response> {
+    if !user.can_read_calls() {
+        return Err(auth::forbidden());
+    }
     let Some(call) = repo::find_call_by_call_id(&state.pool, &call_id)
         .await
         .map_err(internal)?
@@ -224,6 +296,9 @@ pub async fn metrics(
     State(state): State<AppState>,
     user: AuthUser,
 ) -> Result<Json<Value>, Response> {
+    if !user.allows("metrics.read") {
+        return Err(auth::forbidden());
+    }
     let row = repo::metrics(&state.pool, user.agent_filter())
         .await
         .map_err(internal)?;
@@ -234,6 +309,9 @@ pub async fn stats_items(
     State(state): State<AppState>,
     user: AuthUser,
 ) -> Result<Json<Value>, Response> {
+    if !user.allows("stats.read") {
+        return Err(auth::forbidden());
+    }
     let rows = repo::pass_rate_by_item(&state.pool, user.agent_filter())
         .await
         .map_err(internal)?;
@@ -244,6 +322,9 @@ pub async fn stats_agents(
     State(state): State<AppState>,
     user: AuthUser,
 ) -> Result<Json<Value>, Response> {
+    if !user.allows("stats.read") {
+        return Err(auth::forbidden());
+    }
     let rows = repo::pass_rate_by_agent(&state.pool, user.agent_filter())
         .await
         .map_err(internal)?;
@@ -254,6 +335,9 @@ pub async fn stats_days(
     State(state): State<AppState>,
     user: AuthUser,
 ) -> Result<Json<Value>, Response> {
+    if !user.allows("stats.read") {
+        return Err(auth::forbidden());
+    }
     let rows = repo::pass_rate_by_day(&state.pool, user.agent_filter())
         .await
         .map_err(internal)?;
