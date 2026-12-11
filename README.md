@@ -77,7 +77,7 @@ When `LLM_API_KEY` is empty, the worker and this command use local rules. Cost p
 
 ## API docs
 
-`GET /openapi.json` lists the public routes.
+`GET /openapi.json` lists the public routes. Open `GET /docs` to view that spec in the browser.
 
 ## Deploy
 
