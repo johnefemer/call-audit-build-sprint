@@ -758,4 +758,28 @@ mod tests {
         .await;
         assert_eq!(status, StatusCode::NOT_FOUND);
     }
+
+    #[tokio::test]
+    async fn agent_cannot_upload_another_agent_call() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let agent = session(&state, true).await;
+        let call_id = format!("T-{}", uuid::Uuid::new_v4());
+        let (status, body) = send(
+            app(Some(state.clone())),
+            "POST",
+            "/calls",
+            Some(&agent),
+            Body::from(sample(&call_id, "A-99")),
+        )
+        .await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert_eq!(body["status"], "forbidden");
+        let stored = repo::find_call_by_call_id(&state.pool, &call_id)
+            .await
+            .unwrap();
+        assert!(stored.is_none());
+    }
 }

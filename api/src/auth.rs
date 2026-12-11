@@ -59,7 +59,24 @@ impl AuthUser {
         if self.allows("calls.read_all") {
             None
         } else {
-            self.agent_id.as_deref()
+            self.agent_id.as_deref().filter(|id| !id.is_empty())
+        }
+    }
+
+    pub fn sees_no_calls(&self) -> bool {
+        !self.allows("calls.read_all") && self.agent_filter().is_none()
+    }
+
+    pub fn can_upload_for(&self, agent_id: Option<&str>) -> bool {
+        if self.allows("calls.read_all") {
+            return true;
+        }
+        let Some(own) = self.agent_filter() else {
+            return false;
+        };
+        match agent_id {
+            Some(id) => id == own,
+            None => true,
         }
     }
 

@@ -123,7 +123,7 @@ pub async fn upload(State(state): State<AppState>, user: AuthUser, body: Bytes) 
     let mut single_status = StatusCode::ACCEPTED;
 
     for item in items {
-        match accept_one(&state, item).await {
+        match accept_one(&state, &user, item).await {
             Ok(outcome) => {
                 if single {
                     single_status = outcome.status;
@@ -160,11 +160,18 @@ struct Outcome {
     body: Value,
 }
 
-async fn accept_one(state: &AppState, item: Value) -> anyhow::Result<Outcome> {
+async fn accept_one(state: &AppState, user: &AuthUser, item: Value) -> anyhow::Result<Outcome> {
     let call_id = item
         .get("call_id")
         .and_then(|value| value.as_str())
         .map(str::to_string);
+    let agent_id = item.get("agent_id").and_then(|value| value.as_str());
+    if !user.can_upload_for(agent_id) {
+        return Ok(Outcome {
+            status: StatusCode::FORBIDDEN,
+            body: json!({ "call_id": call_id, "status": "forbidden", "error": "forbidden" }),
+        });
+    }
 
     let call: Call = match serde_json::from_value(item.clone()) {
         Ok(call) => call,
@@ -193,6 +200,12 @@ async fn accept_one(state: &AppState, item: Value) -> anyhow::Result<Outcome> {
 
     let hash = content_hash(&call)?;
     if let Some(existing) = repo::find_call_by_call_id(&state.pool, &call.call_id).await? {
+        if !user.can_see(&existing.agent_id) {
+            return Ok(Outcome {
+                status: StatusCode::FORBIDDEN,
+                body: json!({ "call_id": call.call_id, "status": "forbidden", "error": "forbidden" }),
+            });
+        }
         if existing.content_hash == hash {
             let audit = repo::find_audit_by_call_id(&state.pool, &call.call_id).await?;
             return Ok(Outcome {
@@ -238,6 +251,13 @@ pub async fn list_calls(
     if !user.can_read_calls() {
         return Err(auth::forbidden());
     }
+    if user.sees_no_calls() {
+        let page_no = page.page.unwrap_or(1).max(1);
+        let page_size = page.page_size.unwrap_or(20).clamp(1, 100);
+        return Ok(Json(
+            json!({ "page": page_no, "page_size": page_size, "calls": [] }),
+        ));
+    }
     let page_no = page.page.unwrap_or(1).max(1);
     let page_size = page.page_size.unwrap_or(20).clamp(1, 100);
     let offset = (page_no - 1) * page_size;
@@ -256,6 +276,9 @@ pub async fn get_call(
 ) -> Result<Json<Value>, Response> {
     if !user.can_read_calls() {
         return Err(auth::forbidden());
+    }
+    if user.sees_no_calls() {
+        return Err((StatusCode::NOT_FOUND, Json(json!({ "error": "not found" }))).into_response());
     }
     let Some(call) = repo::find_call_by_call_id(&state.pool, &call_id)
         .await
@@ -299,6 +322,16 @@ pub async fn metrics(
     if !user.allows("metrics.read") {
         return Err(auth::forbidden());
     }
+    if user.sees_no_calls() {
+        return Ok(Json(json!({
+            "done": 0,
+            "needs_review": 0,
+            "failed": 0,
+            "held": 0,
+            "avg_latency_ms": null,
+            "avg_cost_usd": null,
+        })));
+    }
     let row = repo::metrics(&state.pool, user.agent_filter())
         .await
         .map_err(internal)?;
@@ -311,6 +344,9 @@ pub async fn stats_items(
 ) -> Result<Json<Value>, Response> {
     if !user.allows("stats.read") {
         return Err(auth::forbidden());
+    }
+    if user.sees_no_calls() {
+        return Ok(Json(json!({ "items": [] })));
     }
     let rows = repo::pass_rate_by_item(&state.pool, user.agent_filter())
         .await
@@ -325,6 +361,9 @@ pub async fn stats_agents(
     if !user.allows("stats.read") {
         return Err(auth::forbidden());
     }
+    if user.sees_no_calls() {
+        return Ok(Json(json!({ "agents": [] })));
+    }
     let rows = repo::pass_rate_by_agent(&state.pool, user.agent_filter())
         .await
         .map_err(internal)?;
@@ -337,6 +376,9 @@ pub async fn stats_days(
 ) -> Result<Json<Value>, Response> {
     if !user.allows("stats.read") {
         return Err(auth::forbidden());
+    }
+    if user.sees_no_calls() {
+        return Ok(Json(json!({ "days": [] })));
     }
     let rows = repo::pass_rate_by_day(&state.pool, user.agent_filter())
         .await
