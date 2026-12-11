@@ -224,6 +224,282 @@ pub async fn update_audit_status(pool: &PgPool, audit_id: Uuid, status: AuditSta
     Ok(())
 }
 
+pub async fn find_audit_by_call_id(pool: &PgPool, call_id: &str) -> Result<Option<AuditRow>> {
+    let row = sqlx::query_as::<_, AuditDbRow>(
+        r#"
+        SELECT id, call_id, status, model, prompt_version, policy_version,
+               latency_ms, tokens_in, tokens_out, cost_usd, created_at
+        FROM audits
+        WHERE call_id = $1
+        ORDER BY created_at DESC
+        LIMIT 1
+        "#,
+    )
+    .bind(call_id)
+    .fetch_optional(pool)
+    .await
+    .context("find audit by call_id")?;
+    row.map(AuditRow::try_from).transpose()
+}
+
+pub async fn find_audit_by_id(pool: &PgPool, audit_id: Uuid) -> Result<Option<AuditRow>> {
+    let row = sqlx::query_as::<_, AuditDbRow>(
+        r#"
+        SELECT id, call_id, status, model, prompt_version, policy_version,
+               latency_ms, tokens_in, tokens_out, cost_usd, created_at
+        FROM audits
+        WHERE id = $1
+        "#,
+    )
+    .bind(audit_id)
+    .fetch_optional(pool)
+    .await
+    .context("find audit by id")?;
+    row.map(AuditRow::try_from).transpose()
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct CallListItem {
+    pub call_id: String,
+    pub agent_id: String,
+    pub started_at: DateTime<Utc>,
+    pub language: String,
+    pub status: Option<String>,
+    pub audit_id: Option<Uuid>,
+}
+
+pub async fn list_calls(
+    pool: &PgPool,
+    agent_id: Option<&str>,
+    limit: i64,
+    offset: i64,
+) -> Result<Vec<CallListItem>> {
+    let rows = sqlx::query_as::<
+        _,
+        (
+            String,
+            String,
+            DateTime<Utc>,
+            String,
+            Option<String>,
+            Option<Uuid>,
+        ),
+    >(
+        r#"
+        SELECT c.call_id, c.agent_id, c.started_at, c.language, a.status, a.id
+        FROM calls c
+        LEFT JOIN LATERAL (
+            SELECT id, status FROM audits WHERE call_id = c.call_id ORDER BY created_at DESC LIMIT 1
+        ) a ON true
+        WHERE ($1::text IS NULL OR c.agent_id = $1)
+        ORDER BY c.started_at DESC
+        LIMIT $2 OFFSET $3
+        "#,
+    )
+    .bind(agent_id)
+    .bind(limit)
+    .bind(offset)
+    .fetch_all(pool)
+    .await
+    .context("list calls")?;
+
+    Ok(rows
+        .into_iter()
+        .map(|row| CallListItem {
+            call_id: row.0,
+            agent_id: row.1,
+            started_at: row.2,
+            language: row.3,
+            status: row.4,
+            audit_id: row.5,
+        })
+        .collect())
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct ItemRow {
+    pub item: String,
+    pub verdict: String,
+    pub evidence: Vec<i32>,
+    pub reason: String,
+}
+
+pub async fn list_audit_items(pool: &PgPool, audit_id: Uuid) -> Result<Vec<ItemRow>> {
+    let rows = sqlx::query_as::<_, (String, String, Vec<i32>, String)>(
+        r#"
+        SELECT item, verdict, evidence, reason
+        FROM audit_items
+        WHERE audit_id = $1
+        ORDER BY item
+        "#,
+    )
+    .bind(audit_id)
+    .fetch_all(pool)
+    .await
+    .context("list audit items")?;
+    Ok(rows
+        .into_iter()
+        .map(|row| ItemRow {
+            item: row.0,
+            verdict: row.1,
+            evidence: row.2,
+            reason: row.3,
+        })
+        .collect())
+}
+
+pub async fn stale_queued_audits(pool: &PgPool) -> Result<Vec<Uuid>> {
+    let rows: Vec<(Uuid,)> = sqlx::query_as(
+        r#"
+        SELECT id FROM audits
+        WHERE status = 'queued' AND created_at < now() - interval '5 minutes'
+        "#,
+    )
+    .fetch_all(pool)
+    .await
+    .context("list stale queued audits")?;
+    Ok(rows.into_iter().map(|row| row.0).collect())
+}
+
+#[allow(dead_code)]
+pub async fn count_items(pool: &PgPool, audit_id: Uuid) -> Result<i64> {
+    let row: (i64,) = sqlx::query_as("SELECT count(*) FROM audit_items WHERE audit_id = $1")
+        .bind(audit_id)
+        .fetch_one(pool)
+        .await
+        .context("count audit items")?;
+    Ok(row.0)
+}
+
+#[allow(dead_code, clippy::too_many_arguments)]
+pub async fn save_audit_outcome(
+    pool: &PgPool,
+    audit_id: Uuid,
+    status: AuditStatus,
+    model: &str,
+    model_version: &str,
+    prompt_version: &str,
+    policy_version: &str,
+    latency_ms: i64,
+    tokens_in: i64,
+    tokens_out: i64,
+    cost_usd: f64,
+    result: Option<&AuditResult>,
+) -> Result<()> {
+    if count_items(pool, audit_id).await? > 0 {
+        return Ok(());
+    }
+    sqlx::query(
+        r#"
+        UPDATE audits
+        SET status = $2, model = $3, model_version = $4, prompt_version = $5,
+            policy_version = $6, latency_ms = $7, tokens_in = $8, tokens_out = $9, cost_usd = $10
+        WHERE id = $1
+        "#,
+    )
+    .bind(audit_id)
+    .bind(status.as_str())
+    .bind(model)
+    .bind(model_version)
+    .bind(prompt_version)
+    .bind(policy_version)
+    .bind(latency_ms)
+    .bind(tokens_in)
+    .bind(tokens_out)
+    .bind(cost_usd)
+    .execute(pool)
+    .await
+    .context("save audit outcome")?;
+    if let Some(result) = result {
+        insert_audit_items(pool, audit_id, result).await?;
+    }
+    Ok(())
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct RateRow {
+    pub key: String,
+    pub pass_rate: Option<f64>,
+    pub counted: i64,
+}
+
+pub async fn pass_rate_by_item(pool: &PgPool, agent_id: Option<&str>) -> Result<Vec<RateRow>> {
+    rate_query(
+        pool,
+        agent_id,
+        r#"
+        SELECT i.item,
+               AVG(CASE WHEN i.verdict = 'pass' THEN 1.0 WHEN i.verdict = 'fail' THEN 0.0 END),
+               COUNT(*) FILTER (WHERE i.verdict <> 'not_applicable')
+        FROM audit_items i
+        JOIN audits a ON a.id = i.audit_id
+        JOIN calls c ON c.call_id = a.call_id
+        WHERE ($1::text IS NULL OR c.agent_id = $1)
+        GROUP BY i.item
+        ORDER BY i.item
+        "#,
+    )
+    .await
+}
+
+pub async fn pass_rate_by_agent(pool: &PgPool, agent_id: Option<&str>) -> Result<Vec<RateRow>> {
+    rate_query(
+        pool,
+        agent_id,
+        r#"
+        SELECT c.agent_id,
+               AVG(CASE WHEN i.verdict = 'pass' THEN 1.0 WHEN i.verdict = 'fail' THEN 0.0 END),
+               COUNT(*) FILTER (WHERE i.verdict <> 'not_applicable')
+        FROM audit_items i
+        JOIN audits a ON a.id = i.audit_id
+        JOIN calls c ON c.call_id = a.call_id
+        WHERE ($1::text IS NULL OR c.agent_id = $1)
+        GROUP BY c.agent_id
+        ORDER BY c.agent_id
+        "#,
+    )
+    .await
+}
+
+pub async fn pass_rate_by_day(pool: &PgPool, agent_id: Option<&str>) -> Result<Vec<RateRow>> {
+    rate_query(
+        pool,
+        agent_id,
+        r#"
+        SELECT to_char(c.started_at AT TIME ZONE 'Asia/Dhaka', 'YYYY-MM-DD'),
+               AVG(CASE WHEN i.verdict = 'pass' THEN 1.0 WHEN i.verdict = 'fail' THEN 0.0 END),
+               COUNT(*) FILTER (WHERE i.verdict <> 'not_applicable')
+        FROM audit_items i
+        JOIN audits a ON a.id = i.audit_id
+        JOIN calls c ON c.call_id = a.call_id
+        WHERE ($1::text IS NULL OR c.agent_id = $1)
+        GROUP BY 1
+        ORDER BY 1
+        "#,
+    )
+    .await
+}
+
+async fn rate_query(
+    pool: &PgPool,
+    agent_id: Option<&str>,
+    sql: &'static str,
+) -> Result<Vec<RateRow>> {
+    let rows = sqlx::query_as::<_, (String, Option<f64>, i64)>(sql)
+        .bind(agent_id)
+        .fetch_all(pool)
+        .await
+        .context("pass rate query")?;
+    Ok(rows
+        .into_iter()
+        .map(|row| RateRow {
+            key: row.0,
+            pass_rate: row.1,
+            counted: row.2,
+        })
+        .collect())
+}
+
 pub async fn insert_audit_items(pool: &PgPool, audit_id: Uuid, result: &AuditResult) -> Result<()> {
     for (item, item_result) in result.iter() {
         insert_one_item(pool, audit_id, item, item_result).await?;

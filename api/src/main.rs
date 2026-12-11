@@ -1,16 +1,97 @@
+mod auth;
 mod db;
+mod queue;
 #[allow(dead_code)]
 mod repo;
+mod routes;
 
-use axum::{routing::get, Json, Router};
+use std::time::Duration;
+
+use axum::http::{HeaderValue, Method};
+use axum::routing::{get, post};
+use axum::{Json, Router};
 use serde_json::{json, Value};
+use sqlx::PgPool;
+use tower_http::cors::{AllowOrigin, CorsLayer};
 
-fn app() -> Router {
-    Router::new().route("/health", get(health))
+#[derive(Clone)]
+pub struct AppState {
+    pub pool: PgPool,
+    pub redis: redis::Client,
+    pub supervisor_token: String,
+    pub agent_token: String,
+    pub agent_id: String,
+}
+
+fn app(state: Option<AppState>) -> Router {
+    let router = Router::new().route("/health", get(health));
+    let router = if let Some(state) = state {
+        router.merge(
+            Router::new()
+                .route("/me", get(routes::me))
+                .route("/calls", post(routes::upload).get(routes::list_calls))
+                .route("/calls/{id}", get(routes::get_call))
+                .route("/stats/items", get(routes::stats_items))
+                .route("/stats/agents", get(routes::stats_agents))
+                .route("/stats/days", get(routes::stats_days))
+                .route("/openapi.json", get(openapi))
+                .with_state(state),
+        )
+    } else {
+        router
+    };
+
+    let origin = std::env::var("WEB_ORIGIN").unwrap_or_else(|_| "http://127.0.0.1:5173".into());
+    let cors = CorsLayer::new()
+        .allow_origin(AllowOrigin::exact(
+            HeaderValue::from_str(&origin)
+                .unwrap_or_else(|_| HeaderValue::from_static("http://127.0.0.1:5173")),
+        ))
+        .allow_methods([Method::GET, Method::POST, Method::OPTIONS])
+        .allow_headers([
+            axum::http::header::AUTHORIZATION,
+            axum::http::header::CONTENT_TYPE,
+        ]);
+    router.layer(cors)
 }
 
 async fn health() -> Json<Value> {
     Json(json!({ "status": "ok" }))
+}
+
+async fn openapi() -> Json<Value> {
+    Json(json!({
+        "openapi": "3.0.3",
+        "info": { "title": "Call Audit API", "version": "0.1.0" },
+        "paths": {
+            "/health": { "get": { "responses": { "200": { "description": "ok" } } } },
+            "/me": { "get": { "responses": { "200": { "description": "role" }, "401": { "description": "unauthorized" } } } },
+            "/calls": {
+                "post": { "responses": { "200": { "description": "duplicate" }, "202": { "description": "accepted" }, "409": { "description": "conflict" }, "422": { "description": "malformed" } } },
+                "get": { "responses": { "200": { "description": "list" }, "401": { "description": "unauthorized" } } }
+            },
+            "/calls/{id}": { "get": { "responses": { "200": { "description": "detail" }, "404": { "description": "missing" } } } },
+            "/stats/items": { "get": { "responses": { "200": { "description": "pass rate by item" } } } },
+            "/stats/agents": { "get": { "responses": { "200": { "description": "pass rate by agent" } } } },
+            "/stats/days": { "get": { "responses": { "200": { "description": "pass rate by day" } } } }
+        }
+    }))
+}
+
+async fn sweep(state: AppState) {
+    loop {
+        tokio::time::sleep(Duration::from_secs(60)).await;
+        match repo::stale_queued_audits(&state.pool).await {
+            Ok(ids) => {
+                for id in ids {
+                    if let Err(err) = queue::publish_job(&state.redis, id).await {
+                        tracing::error!(error = %err, "sweeper publish failed");
+                    }
+                }
+            }
+            Err(err) => tracing::error!(error = %err, "sweeper query failed"),
+        }
+    }
 }
 
 #[tokio::main]
@@ -18,13 +99,31 @@ async fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt().json().with_target(false).init();
     let _ = dotenvy::dotenv();
 
-    if let Ok(url) = std::env::var("DATABASE_URL") {
-        if !url.is_empty() {
+    let state = if let Ok(url) = std::env::var("DATABASE_URL") {
+        if url.is_empty() {
+            None
+        } else {
             let pool = db::connect(&url).await?;
             db::migrate(&pool).await?;
             tracing::info!("database migrations applied");
+            let redis_url = std::env::var("REDIS_URL").unwrap_or_default();
+            let redis = queue::connect(&redis_url).await?;
+            if let Err(err) = queue::ensure_group(&redis).await {
+                tracing::error!(error = %err, "redis group setup failed");
+            }
+            let state = AppState {
+                pool,
+                redis,
+                supervisor_token: std::env::var("API_TOKEN_SUPERVISOR").unwrap_or_default(),
+                agent_token: std::env::var("API_TOKEN_AGENT").unwrap_or_default(),
+                agent_id: std::env::var("API_AGENT_ID").unwrap_or_else(|_| "A-01".into()),
+            };
+            tokio::spawn(sweep(state.clone()));
+            Some(state)
         }
-    }
+    } else {
+        None
+    };
 
     let host = std::env::var("HOST").unwrap_or_else(|_| "0.0.0.0".into());
     let port = std::env::var("PORT").unwrap_or_else(|_| "8080".into());
@@ -32,7 +131,7 @@ async fn main() -> anyhow::Result<()> {
 
     let listener = tokio::net::TcpListener::bind(&addr).await?;
     tracing::info!(%addr, "listening");
-    axum::serve(listener, app()).await?;
+    axum::serve(listener, app(state)).await?;
     Ok(())
 }
 
@@ -44,9 +143,67 @@ mod tests {
     use http_body_util::BodyExt;
     use tower::ServiceExt;
 
+    async fn state() -> Option<AppState> {
+        let _ = dotenvy::dotenv();
+        let url = std::env::var("DATABASE_URL")
+            .ok()
+            .filter(|u| !u.is_empty())?;
+        let redis_url = std::env::var("REDIS_URL").ok().filter(|u| !u.is_empty())?;
+        let pool = db::connect(&url).await.expect("connect");
+        db::migrate(&pool).await.expect("migrate");
+        let redis = queue::connect(&redis_url).await.expect("redis");
+        let _ = queue::ensure_group(&redis).await;
+        Some(AppState {
+            pool,
+            redis,
+            supervisor_token: std::env::var("API_TOKEN_SUPERVISOR")
+                .unwrap_or_else(|_| "local-supervisor-token".into()),
+            agent_token: std::env::var("API_TOKEN_AGENT")
+                .unwrap_or_else(|_| "local-agent-token".into()),
+            agent_id: std::env::var("API_AGENT_ID").unwrap_or_else(|_| "A-01".into()),
+        })
+    }
+
+    async fn send(
+        app: Router,
+        method: &str,
+        uri: &str,
+        token: Option<&str>,
+        body: Body,
+    ) -> (StatusCode, Value) {
+        let mut builder = Request::builder().method(method).uri(uri);
+        if let Some(token) = token {
+            builder = builder.header("authorization", format!("Bearer {token}"));
+        }
+        if method == "POST" {
+            builder = builder.header("content-type", "application/json");
+        }
+        let response = app.oneshot(builder.body(body).unwrap()).await.unwrap();
+        let status = response.status();
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        let value = serde_json::from_slice(&bytes).unwrap_or(json!({}));
+        (status, value)
+    }
+
+    fn sample(call_id: &str, agent_id: &str) -> String {
+        format!(
+            r#"{{
+              "call_id": "{call_id}",
+              "agent_id": "{agent_id}",
+              "agent_name": "Farhana",
+              "started_at": "2026-11-20T09:05:00+06:00",
+              "language": "en",
+              "turns": [
+                {{"n": 1, "speaker": "agent", "text": "Hello from Tarango Net."}},
+                {{"n": 2, "speaker": "customer", "text": "Hi."}}
+              ]
+            }}"#
+        )
+    }
+
     #[tokio::test]
     async fn health_returns_ok() {
-        let response = app()
+        let response = app(None)
             .oneshot(
                 Request::builder()
                     .uri("/health")
@@ -74,5 +231,151 @@ mod tests {
         };
         let pool = db::connect(&url).await.expect("connect");
         db::migrate(&pool).await.expect("migrate");
+    }
+
+    #[tokio::test]
+    async fn upload_requires_token() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let (status, _) = send(
+            app(Some(state)),
+            "POST",
+            "/calls",
+            None,
+            Body::from(sample("T-auth", "A-01")),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+    }
+
+    #[tokio::test]
+    async fn upload_accepts_and_repeats() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let token = state.supervisor_token.clone();
+        let call_id = format!("T-{}", uuid::Uuid::new_v4());
+        let body = sample(&call_id, "A-01");
+        let (status, first) = send(
+            app(Some(state.clone())),
+            "POST",
+            "/calls",
+            Some(&token),
+            Body::from(body.clone()),
+        )
+        .await;
+        assert_eq!(status, StatusCode::ACCEPTED);
+        assert_eq!(first["status"], "queued");
+
+        let (status, second) = send(
+            app(Some(state.clone())),
+            "POST",
+            "/calls",
+            Some(&token),
+            Body::from(body),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(second["status"], "duplicate");
+        assert_eq!(first["audit_id"], second["audit_id"]);
+    }
+
+    #[tokio::test]
+    async fn upload_conflict_on_changed_content() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let token = state.supervisor_token.clone();
+        let call_id = format!("T-{}", uuid::Uuid::new_v4());
+        let body = sample(&call_id, "A-01");
+        let _ = send(
+            app(Some(state.clone())),
+            "POST",
+            "/calls",
+            Some(&token),
+            Body::from(body),
+        )
+        .await;
+        let changed = sample(&call_id, "A-01").replace("Hi.", "Hi there.");
+        let (status, _) = send(
+            app(Some(state)),
+            "POST",
+            "/calls",
+            Some(&token),
+            Body::from(changed),
+        )
+        .await;
+        assert_eq!(status, StatusCode::CONFLICT);
+    }
+
+    #[tokio::test]
+    async fn upload_holds_bad_speaker() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let token = state.supervisor_token.clone();
+        let call_id = format!("T-{}", uuid::Uuid::new_v4());
+        let body = sample(&call_id, "A-01").replace("\"customer\"", "\"ivr\"");
+        let (status, value) = send(
+            app(Some(state)),
+            "POST",
+            "/calls",
+            Some(&token),
+            Body::from(body),
+        )
+        .await;
+        assert_eq!(status, StatusCode::ACCEPTED);
+        assert_eq!(value["status"], "held");
+    }
+
+    #[tokio::test]
+    async fn malformed_body_is_422() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let token = state.supervisor_token.clone();
+        let (status, _) = send(
+            app(Some(state)),
+            "POST",
+            "/calls",
+            Some(&token),
+            Body::from("\"nope\""),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    }
+
+    #[tokio::test]
+    async fn agent_cannot_read_other_agent_call() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let supervisor = state.supervisor_token.clone();
+        let agent = state.agent_token.clone();
+        let call_id = format!("T-{}", uuid::Uuid::new_v4());
+        let _ = send(
+            app(Some(state.clone())),
+            "POST",
+            "/calls",
+            Some(&supervisor),
+            Body::from(sample(&call_id, "A-99")),
+        )
+        .await;
+        let (status, _) = send(
+            app(Some(state)),
+            "GET",
+            &format!("/calls/{call_id}"),
+            Some(&agent),
+            Body::empty(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
     }
 }
