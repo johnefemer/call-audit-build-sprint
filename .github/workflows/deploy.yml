@@ -27,3 +27,11 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "$DEPLOY_USER@$DEPLOY_HOST" "cd /opt/call-audit && IMAGE_TAG=$IMAGE_TAG docker compose -f infra/compose.yaml -f infra/compose.prod.yaml pull || true; IMAGE_TAG=$IMAGE_TAG docker compose -f infra/compose.yaml -f infra/compose.prod.yaml up -d; sleep 5; curl -fsS https://127.0.0.1/health || { IMAGE_TAG=$PREVIOUS_TAG docker compose -f infra/compose.yaml -f infra/compose.prod.yaml up -d; exit 1; }"
+      - name: Smoke the deployed API
+        env:
+          DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
+          API_TOKEN_SUPERVISOR: ${{ secrets.API_TOKEN_SUPERVISOR }}
+        run: |
+          if [ -n "$DEPLOY_URL" ]; then
+            scripts/smoke.sh "$DEPLOY_URL"
+          fi
