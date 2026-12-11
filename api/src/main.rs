@@ -614,6 +614,25 @@ mod tests {
         assert!(stream_has_audit(&state, &audit_id).await >= 2);
     }
 
+    #[cfg(feature = "integration")]
+    #[tokio::test]
+    async fn integration_database_has_call_tables() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let row: (i64,) = sqlx::query_as("SELECT count(*) FROM calls")
+            .fetch_one(&state.pool)
+            .await
+            .unwrap();
+        assert!(row.0 >= 0);
+        let held: (i64,) = sqlx::query_as("SELECT count(*) FROM held_calls")
+            .fetch_one(&state.pool)
+            .await
+            .unwrap();
+        assert!(held.0 >= 0);
+    }
+
     #[tokio::test]
     async fn agent_cannot_read_other_agent_call() {
         let Some(state) = state().await else {
