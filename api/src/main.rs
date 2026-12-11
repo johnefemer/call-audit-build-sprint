@@ -578,6 +578,43 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn sweeper_finds_a_queued_audit_after_five_minutes() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let token = state.supervisor_token.clone();
+        let call_id = format!("T-{}", uuid::Uuid::new_v4());
+        let (status, body) = send(
+            app(Some(state.clone())),
+            "POST",
+            "/calls",
+            Some(&token),
+            Body::from(sample(&call_id, "A-01")),
+        )
+        .await;
+        assert_eq!(status, StatusCode::ACCEPTED);
+        let audit_id = body["audit_id"].as_str().unwrap().to_string();
+        let audit_uuid = uuid::Uuid::parse_str(&audit_id).unwrap();
+
+        let fresh = repo::stale_queued_audits(&state.pool).await.unwrap();
+        assert!(!fresh.contains(&audit_uuid));
+
+        sqlx::query(
+            "UPDATE audits SET status = 'queued', created_at = now() - interval '6 minutes' WHERE id = $1",
+        )
+            .bind(audit_uuid)
+            .execute(&state.pool)
+            .await
+            .unwrap();
+
+        let stale = repo::stale_queued_audits(&state.pool).await.unwrap();
+        assert!(stale.contains(&audit_uuid));
+        queue::publish_job(&state.redis, audit_uuid).await.unwrap();
+        assert!(stream_has_audit(&state, &audit_id).await >= 2);
+    }
+
+    #[tokio::test]
     async fn agent_cannot_read_other_agent_call() {
         let Some(state) = state().await else {
             eprintln!("skip: database or redis not set");
