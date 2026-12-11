@@ -35,6 +35,7 @@ fn app(state: Option<AppState>) -> Router {
                 .route("/stats/agents", get(routes::stats_agents))
                 .route("/stats/days", get(routes::stats_days))
                 .route("/openapi.json", get(openapi))
+                .route("/docs", get(docs))
                 .with_state(state),
         )
     } else {
@@ -57,6 +58,12 @@ fn app(state: Option<AppState>) -> Router {
 
 async fn health() -> Json<Value> {
     Json(json!({ "status": "ok" }))
+}
+
+async fn docs() -> axum::response::Html<&'static str> {
+    axum::response::Html(
+        "<!doctype html><html><head><title>Call Audit API</title></head><body><h1>Call Audit API</h1><p>Spec: <a href=\"/openapi.json\">/openapi.json</a></p><pre id=\"spec\">Loading</pre><script>fetch('/openapi.json').then(r => r.json()).then(spec => { document.getElementById('spec').textContent = JSON.stringify(spec, null, 2); });</script></body></html>",
+    )
 }
 
 async fn openapi() -> Json<Value> {
@@ -631,6 +638,22 @@ mod tests {
             .await
             .unwrap();
         assert!(held.0 >= 0);
+    }
+
+    #[tokio::test]
+    async fn docs_page_loads_the_spec() {
+        let Some(state) = state().await else {
+            eprintln!("skip: database or redis not set");
+            return;
+        };
+        let response = app(Some(state))
+            .oneshot(Request::builder().uri("/docs").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        let body = String::from_utf8(bytes.to_vec()).unwrap();
+        assert!(body.contains("/openapi.json"));
     }
 
     #[tokio::test]
