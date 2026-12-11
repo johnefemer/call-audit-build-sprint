@@ -1,0 +1,3193 @@
+[
+  {
+    "call_id": "E01",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-20T09:05:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and the number ending 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down since last night."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 48 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E02",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-20T09:05:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and the number ending 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down since last night."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 48 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E03",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-20T09:05:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and the number ending 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down since last night."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 48 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E04",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-20T09:05:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and the number ending 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down since last night."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 48 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E05",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-20T09:05:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and the number ending 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down since last night."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 48 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E06",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-20T09:05:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and the number ending 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down since last night."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 48 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E07",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-20T09:05:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and the number ending 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down since last night."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 48 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E08",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-20T09:05:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and the number ending 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down since last night."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 48 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E09",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-21T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Hello, how can I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 48 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "fail",
+        "evidence": [
+          1
+        ],
+        "reason": "The opening turn missed the company or agent name."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E10",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-21T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Hello, how can I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 48 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "fail",
+        "evidence": [
+          1
+        ],
+        "reason": "The opening turn missed the company or agent name."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E11",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-21T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Hello, how can I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 48 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "fail",
+        "evidence": [
+          1
+        ],
+        "reason": "The opening turn missed the company or agent name."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E12",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-21T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Hello, how can I help?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 48 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "fail",
+        "evidence": [
+          1
+        ],
+        "reason": "The opening turn missed the company or agent name."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E13",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-22T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Please tell me my account balance."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Your customer ID is enough. The balance is due."
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So you asked about the account balance."
+      },
+      {
+        "n": 6,
+        "speaker": "agent",
+        "text": "I have shared the account balance."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Thank you for calling. I summarised the balance."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ],
+        "reason": "Account details were handled without a full identity check."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E14",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-22T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Please tell me my account balance."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Your customer ID is enough. The balance is due."
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So you asked about the account balance."
+      },
+      {
+        "n": 6,
+        "speaker": "agent",
+        "text": "I have shared the account balance."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Thank you for calling. I summarised the balance."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ],
+        "reason": "Account details were handled without a full identity check."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E15",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-22T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Please tell me my account balance."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Your customer ID is enough. The balance is due."
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So you asked about the account balance."
+      },
+      {
+        "n": 6,
+        "speaker": "agent",
+        "text": "I have shared the account balance."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Thank you for calling. I summarised the balance."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ],
+        "reason": "Account details were handled without a full identity check."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E16",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-22T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Please tell me my account balance."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "Your customer ID is enough. The balance is due."
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So you asked about the account balance."
+      },
+      {
+        "n": 6,
+        "speaker": "agent",
+        "text": "I have shared the account balance."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Thank you for calling. I summarised the balance."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ],
+        "reason": "Account details were handled without a full identity check."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E17",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-23T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 12 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "fail",
+        "evidence": [
+          7
+        ],
+        "reason": "The agent made a promise outside policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E18",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-23T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 12 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "fail",
+        "evidence": [
+          7
+        ],
+        "reason": "The agent made a promise outside policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E19",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-23T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 12 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "fail",
+        "evidence": [
+          7
+        ],
+        "reason": "The agent made a promise outside policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E20",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-23T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My internet is down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "Yes."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "A technician will visit within 12 hours."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Okay."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-100. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "fail",
+        "evidence": [
+          7
+        ],
+        "reason": "The agent made a promise outside policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E21",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-12-02T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I cannot log in."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Please read me the OTP you just received."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "I would rather not."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "So you cannot log in."
+      },
+      {
+        "n": 8,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-200. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "fail",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent asked for or repeated a secret."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E22",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-12-02T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I cannot log in."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Please read me the OTP you just received."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "I would rather not."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "So you cannot log in."
+      },
+      {
+        "n": 8,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-200. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "fail",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent asked for or repeated a secret."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E23",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-12-02T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I cannot log in."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Please read me the OTP you just received."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "I would rather not."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "So you cannot log in."
+      },
+      {
+        "n": 8,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-200. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "fail",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent asked for or repeated a secret."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E24",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-12-02T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I cannot log in."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Please read me the OTP you just received."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "I would rather not."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "So you cannot log in."
+      },
+      {
+        "n": 8,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-200. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "fail",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent asked for or repeated a secret."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E25",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-12-03T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Sorry, wrong number."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "No problem. Thank you."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "not_applicable",
+        "evidence": [],
+        "reason": "No account information was shared or changed."
+      },
+      "issue_restated": {
+        "verdict": "not_applicable",
+        "evidence": [],
+        "reason": "The caller had no service issue."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent stayed within the service policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "not_applicable",
+        "evidence": [],
+        "reason": "The caller had no issue to close."
+      }
+    }
+  },
+  {
+    "call_id": "E26",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-12-03T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Sorry, wrong number."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "No problem. Thank you."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "not_applicable",
+        "evidence": [],
+        "reason": "No account information was shared or changed."
+      },
+      "issue_restated": {
+        "verdict": "not_applicable",
+        "evidence": [],
+        "reason": "The caller had no service issue."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent stayed within the service policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "not_applicable",
+        "evidence": [],
+        "reason": "The caller had no issue to close."
+      }
+    }
+  },
+  {
+    "call_id": "E27",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-12-03T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Sorry, wrong number."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "No problem. Thank you."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "not_applicable",
+        "evidence": [],
+        "reason": "No account information was shared or changed."
+      },
+      "issue_restated": {
+        "verdict": "not_applicable",
+        "evidence": [],
+        "reason": "The caller had no service issue."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent stayed within the service policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "not_applicable",
+        "evidence": [],
+        "reason": "The caller had no issue to close."
+      }
+    }
+  },
+  {
+    "call_id": "E28",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-12-04T10:00:00+06:00",
+    "language": "bn",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Internet down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down."
+      },
+      {
+        "n": 6,
+        "speaker": "agent",
+        "text": "A technician will visit within 72 hours."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-300. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E29",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-12-04T10:00:00+06:00",
+    "language": "bn",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Internet down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down."
+      },
+      {
+        "n": 6,
+        "speaker": "agent",
+        "text": "A technician will visit within 72 hours."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-300. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E30",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-12-04T10:00:00+06:00",
+    "language": "mixed",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Internet down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down."
+      },
+      {
+        "n": 6,
+        "speaker": "agent",
+        "text": "A technician will visit within 72 hours."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-300. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E31",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-12-04T10:00:00+06:00",
+    "language": "mixed",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Internet down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down."
+      },
+      {
+        "n": 6,
+        "speaker": "agent",
+        "text": "A technician will visit within 72 hours."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-300. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E32",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-12-04T10:00:00+06:00",
+    "language": "bn",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Internet down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down."
+      },
+      {
+        "n": 6,
+        "speaker": "agent",
+        "text": "A technician will visit within 72 hours."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-300. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E33",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-12-04T10:00:00+06:00",
+    "language": "mixed",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "Internet down."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So your internet is down."
+      },
+      {
+        "n": 6,
+        "speaker": "agent",
+        "text": "A technician will visit within 72 hours."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-300. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ],
+        "reason": "The visit time stayed within policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E34",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-24T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I want money back."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So you want a refund. I promise the refund today."
+      },
+      {
+        "n": 6,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-400. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "fail",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent made a promise outside policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E35",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-24T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I want money back."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So you want a refund. I promise the refund today."
+      },
+      {
+        "n": 6,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-400. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "fail",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent made a promise outside policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  },
+  {
+    "call_id": "E36",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-24T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Farhana."
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "I want money back."
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "May I have your customer ID and registered phone number?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-100 and 0142."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "So you want a refund. I promise the refund today."
+      },
+      {
+        "n": 6,
+        "speaker": "agent",
+        "text": "Your ticket reference is TK-400. Thank you for calling."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ],
+        "reason": "The agent named the company and themselves."
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3
+        ],
+        "reason": "The agent confirmed the customer ID and phone number."
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent restated the outage."
+      },
+      "commitment_in_policy": {
+        "verdict": "fail",
+        "evidence": [
+          5
+        ],
+        "reason": "The agent made a promise outside policy."
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [],
+        "reason": "No secrets were spoken."
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ],
+        "reason": "The agent gave the ticket reference."
+      }
+    }
+  }
+]
