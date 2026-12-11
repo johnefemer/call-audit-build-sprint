@@ -30,7 +30,8 @@ jobs:
       - name: Smoke the deployed API
         env:
           DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
-          API_TOKEN_SUPERVISOR: ${{ secrets.API_TOKEN_SUPERVISOR }}
+          AUTH_SUPERVISOR_USERNAME: ${{ secrets.AUTH_SUPERVISOR_USERNAME }}
+          AUTH_SUPERVISOR_PASSWORD: ${{ secrets.AUTH_SUPERVISOR_PASSWORD }}
         run: |
           if [ -n "$DEPLOY_URL" ]; then
             scripts/smoke.sh "$DEPLOY_URL"
