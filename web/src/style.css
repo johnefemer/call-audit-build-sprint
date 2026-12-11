@@ -10,3 +10,15 @@ body {
   background: #f4f6f8;
   color: #14202b;
 }
+
+button:not(:disabled),
+a,
+select,
+summary,
+[role="button"] {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
