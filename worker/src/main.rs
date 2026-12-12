@@ -30,6 +30,10 @@ async fn main() -> Result<()> {
         .unwrap_or(4)
         .max(1);
     let slots = std::sync::Arc::new(tokio::sync::Semaphore::new(limit));
+    // DEMO ONLY: Render free "web" needs PORT bound. Not a public API. Prod worker has none.
+    if let Ok(port) = std::env::var("PORT") {
+        tokio::spawn(health_listen(port));
+    }
     tracing::info!("worker started");
     loop {
         if let Err(err) = claim_stale(&client, &pool, &consumer, &slots).await {
@@ -55,6 +59,28 @@ async fn main() -> Result<()> {
                 tokio::time::sleep(std::time::Duration::from_secs(2)).await;
             }
         }
+    }
+}
+
+async fn health_listen(port: String) {
+    let addr = format!("0.0.0.0:{port}");
+    let Ok(listener) = tokio::net::TcpListener::bind(&addr).await else {
+        tracing::error!(%addr, "health bind failed");
+        return;
+    };
+    tracing::info!(%addr, "health listening");
+    let body = b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 15\r\nConnection: close\r\n\r\n{\"status\":\"ok\"}";
+    loop {
+        let Ok((mut socket, _)) = listener.accept().await else {
+            continue;
+        };
+        let body = body.as_slice();
+        tokio::spawn(async move {
+            use tokio::io::{AsyncReadExt, AsyncWriteExt};
+            let mut buf = [0u8; 1024];
+            let _ = socket.read(&mut buf).await;
+            let _ = socket.write_all(body).await;
+        });
     }
 }
 

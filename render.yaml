@@ -3,9 +3,12 @@
 # The static frontend is served from Render's global CDN and has no region.
 # Dashboard -> Blueprints -> New Blueprint Instance -> select this repo.
 #
-# Interim only: a free always-on VM was not available, so this stack is deployed on Render
-# for the submission demo. This is not the production shape (BRIEF: one Linux VM + nginx,
-# worker private on that host, frontend on Pages). Do not treat this blueprint as prod.
+# Interim only: a free always-on VM was not available, so this stack is on Render for the
+# submission demo. This is not the production shape (BRIEF: one Linux VM + nginx, private
+# worker on that host, frontend on Pages). Do not treat this blueprint as prod.
+#
+# Worker runs as a free web service (Render has no free private worker plan). It gets a
+# public URL for health checks only; that is a demo tradeoff, not how prod should look.
 
 databases:
   - name: database
@@ -59,14 +62,19 @@ services:
       - key: WEB_ORIGIN
         sync: false
 
-  - type: worker
+  # DEMO ONLY (not prod): Render has no free private worker, so this process is typed as
+  # a free "web" service. In real life / production the worker is never exposed this way:
+  # it has no public-facing API, no public URL, and runs as a private background process
+  # on the VM (or a paid private worker). The public URL here exists only so Render's free
+  # tier can health-check the process; it must not be treated as an application surface.
+  - type: web
     name: call-audit-worker
     runtime: docker
-    # Private background worker (no public URL). Render has no free worker plan.
-    plan: starter
+    plan: free
     region: singapore
     dockerfilePath: ./infra/worker.Dockerfile
     dockerContext: .
+    healthCheckPath: /health
     envVars:
       - key: DATABASE_URL
         fromDatabase:
