@@ -52,12 +52,12 @@ services:
         value: agent
       - key: API_AGENT_ID
         value: A-01
-      # Demo login passwords: random, never in the repo. Read them in Render
-      # (call-audit-api -> Environment) and share with reviewers privately.
+      # Demo passwords: set in the Render dashboard (not in git). Suggested local values:
+      # supervisor-local / agent-local. Boot reseeds hashes from these env vars.
       - key: AUTH_SUPERVISOR_PASSWORD
-        generateValue: true
+        sync: false
       - key: AUTH_AGENT_PASSWORD
-        generateValue: true
+        sync: false
       # Set to the frontend URL (e.g. https://call-audit-web.onrender.com). Required for CORS.
       - key: WEB_ORIGIN
         sync: false

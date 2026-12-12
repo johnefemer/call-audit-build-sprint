@@ -22,7 +22,7 @@ The repository includes a Render Blueprint, [`render.yaml`](../render.yaml). It 
    - **`WEB_ORIGIN`:** the frontend URL, e.g. `https://call-audit-web.onrender.com`. You can fill it in after the first deploy (CORS will fail until it matches).
    - **`LLM_API_KEY`:** OpenRouter (or other) key for the worker.
 4. Apply. Render provisions the database and Redis, then builds and deploys the services. `AUTH_SUPERVISOR_PASSWORD` and `AUTH_AGENT_PASSWORD` are generated automatically.
-5. Get the demo passwords from **call-audit-api → Environment**. They are never stored in the repo, so share them with reviewers privately. To use passwords of your own, edit those env vars there; Render redeploys and boot reseeds the users.
+5. Demo logins (set on the API service env; not committed): `supervisor` / `supervisor-local`, `agent` / `agent-local`. Boot updates password hashes from env, so changing those values and redeploying updates login. Share reviewer logins privately, not in the repo.
 6. Set `WEB_ORIGIN` on the API to the static site URL if you skipped it, then redeploy the API.
 7. Open the frontend URL and sign in as `supervisor` or `agent`.
 

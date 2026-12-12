@@ -146,14 +146,23 @@ async fn seed_user(
     if username.is_empty() || password.is_empty() {
         return Ok(());
     }
+    let password_hash = hash_password(password)?;
     let exists: Option<(Uuid,)> = sqlx::query_as("SELECT id FROM users WHERE username = $1")
         .bind(username)
         .fetch_optional(pool)
         .await?;
     if exists.is_some() {
+        sqlx::query(
+            "UPDATE users SET password_hash = $2, role = $3, agent_id = $4 WHERE username = $1",
+        )
+        .bind(username)
+        .bind(password_hash)
+        .bind(role)
+        .bind(agent_id)
+        .execute(pool)
+        .await?;
         return Ok(());
     }
-    let password_hash = hash_password(password)?;
     sqlx::query(
         "INSERT INTO users (username, password_hash, role, agent_id) VALUES ($1, $2, $3, $4)",
     )
