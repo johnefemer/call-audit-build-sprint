@@ -214,14 +214,8 @@ async fn accept_one(state: &AppState, user: &AuthUser, item: Value) -> anyhow::R
         Ok(_) => {}
         Err(err) if repo::is_unique_violation(&err) => {
             if let Some(existing) = repo::find_call_by_call_id(&state.pool, &call.call_id).await? {
-                return existing_call_outcome(
-                    user,
-                    &state.pool,
-                    &call.call_id,
-                    &hash,
-                    &existing,
-                )
-                .await;
+                return existing_call_outcome(user, &state.pool, &call.call_id, &hash, &existing)
+                    .await;
             }
             return Err(err);
         }
