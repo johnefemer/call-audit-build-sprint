@@ -76,7 +76,7 @@ impl AuthUser {
         };
         match agent_id {
             Some(id) => id == own,
-            None => true,
+            None => false,
         }
     }
 

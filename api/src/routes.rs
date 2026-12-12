@@ -109,6 +109,13 @@ pub async fn upload(State(state): State<AppState>, user: AuthUser, body: Bytes) 
     let single = parsed.is_object();
     let items = match parsed {
         Value::Object(_) => vec![parsed],
+        Value::Array(items) if items.len() > 50 => {
+            return (
+                StatusCode::UNPROCESSABLE_ENTITY,
+                Json(json!({ "error": "batch upload is limited to 50 calls" })),
+            )
+                .into_response();
+        }
         Value::Array(items) => items,
         _ => {
             return (
@@ -200,13 +207,30 @@ async fn accept_one(state: &AppState, user: &AuthUser, item: Value) -> anyhow::R
 
     let hash = content_hash(&call)?;
     if let Some(existing) = repo::find_call_by_call_id(&state.pool, &call.call_id).await? {
-        if !user.can_see(&existing.agent_id) {
-            return Ok(Outcome {
-                status: StatusCode::FORBIDDEN,
-                body: json!({ "call_id": call.call_id, "status": "forbidden", "error": "forbidden" }),
-            });
+        return existing_call_outcome(user, &state.pool, &call.call_id, &hash, &existing).await;
+    }
+
+    match repo::insert_call(&state.pool, &call, &hash).await {
+        Ok(_) => {}
+        Err(err) if repo::is_unique_violation(&err) => {
+            if let Some(existing) = repo::find_call_by_call_id(&state.pool, &call.call_id).await? {
+                return existing_call_outcome(
+                    user,
+                    &state.pool,
+                    &call.call_id,
+                    &hash,
+                    &existing,
+                )
+                .await;
+            }
+            return Err(err);
         }
-        if existing.content_hash == hash {
+        Err(err) => return Err(err),
+    }
+
+    let audit = match repo::insert_audit(&state.pool, &call.call_id, AuditStatus::Queued).await {
+        Ok(audit) => audit,
+        Err(err) if repo::is_unique_violation(&err) => {
             let audit = repo::find_audit_by_call_id(&state.pool, &call.call_id).await?;
             return Ok(Outcome {
                 status: StatusCode::OK,
@@ -217,18 +241,8 @@ async fn accept_one(state: &AppState, user: &AuthUser, item: Value) -> anyhow::R
                 }),
             });
         }
-        return Ok(Outcome {
-            status: StatusCode::CONFLICT,
-            body: json!({
-                "call_id": call.call_id,
-                "status": "conflict",
-                "error": "call_id already exists with different content",
-            }),
-        });
-    }
-
-    repo::insert_call(&state.pool, &call, &hash).await?;
-    let audit = repo::insert_audit(&state.pool, &call.call_id, AuditStatus::Queued).await?;
+        Err(err) => return Err(err),
+    };
     if let Err(err) = queue::publish_job(&state.redis, audit.id).await {
         tracing::error!(error = %err, "job publish failed");
     }
@@ -239,6 +253,40 @@ async fn accept_one(state: &AppState, user: &AuthUser, item: Value) -> anyhow::R
             "call_id": call.call_id,
             "status": "queued",
             "audit_id": audit.id,
+        }),
+    })
+}
+
+async fn existing_call_outcome(
+    user: &AuthUser,
+    pool: &sqlx::PgPool,
+    call_id: &str,
+    hash: &str,
+    existing: &repo::CallRow,
+) -> anyhow::Result<Outcome> {
+    if !user.can_see(&existing.agent_id) {
+        return Ok(Outcome {
+            status: StatusCode::FORBIDDEN,
+            body: json!({ "call_id": call_id, "status": "forbidden", "error": "forbidden" }),
+        });
+    }
+    if existing.content_hash == hash {
+        let audit = repo::find_audit_by_call_id(pool, call_id).await?;
+        return Ok(Outcome {
+            status: StatusCode::OK,
+            body: json!({
+                "call_id": call_id,
+                "status": "duplicate",
+                "audit_id": audit.map(|row| row.id),
+            }),
+        });
+    }
+    Ok(Outcome {
+        status: StatusCode::CONFLICT,
+        body: json!({
+            "call_id": call_id,
+            "status": "conflict",
+            "error": "call_id already exists with different content",
         }),
     })
 }
