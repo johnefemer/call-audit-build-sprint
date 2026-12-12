@@ -1,0 +1,115 @@
+# Render Blueprint: PostgreSQL + Key Value (Redis) + API + worker + static frontend.
+# Region: Singapore for the database, Redis, API and worker (they must share a region to talk privately).
+# The static frontend is served from Render's global CDN and has no region.
+# Dashboard -> Blueprints -> New Blueprint Instance -> select this repo.
+#
+# Interim only: a free always-on VM was not available, so this stack is deployed on Render
+# for the submission demo. This is not the production shape (BRIEF: one Linux VM + nginx,
+# worker private on that host, frontend on Pages). Do not treat this blueprint as prod.
+
+databases:
+  - name: database
+    plan: free
+    region: singapore
+    databaseName: call_audit
+
+services:
+  - type: keyvalue
+    name: redis
+    plan: free
+    region: singapore
+    # Stream entries must not be evicted under memory pressure.
+    maxmemoryPolicy: noeviction
+    # Empty allow list = reachable only from services inside this Render account (not the internet).
+    ipAllowList: []
+
+  - type: web
+    name: call-audit-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./infra/api.Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: database
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: redis
+          property: connectionString
+      - key: HOST
+        value: "0.0.0.0"
+      - key: AUTH_SUPERVISOR_USERNAME
+        value: supervisor
+      - key: AUTH_AGENT_USERNAME
+        value: agent
+      - key: API_AGENT_ID
+        value: A-01
+      # Demo login passwords: random, never in the repo. Read them in Render
+      # (call-audit-api -> Environment) and share with reviewers privately.
+      - key: AUTH_SUPERVISOR_PASSWORD
+        generateValue: true
+      - key: AUTH_AGENT_PASSWORD
+        generateValue: true
+      # Set to the frontend URL (e.g. https://call-audit-web.onrender.com). Required for CORS.
+      - key: WEB_ORIGIN
+        sync: false
+
+  - type: worker
+    name: call-audit-worker
+    runtime: docker
+    # Private background worker (no public URL). Render has no free worker plan.
+    plan: starter
+    region: singapore
+    dockerfilePath: ./infra/worker.Dockerfile
+    dockerContext: .
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: database
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: redis
+          property: connectionString
+      - key: LLM_MODEL
+        value: openrouter/free
+      - key: LLM_BASE_URL
+        value: https://openrouter.ai/api/v1
+      # Set in the dashboard; never commit the key.
+      - key: LLM_API_KEY
+        sync: false
+
+  - type: web
+    name: call-audit-web
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: call-audit-api
+          envVarKey: RENDER_EXTERNAL_URL
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

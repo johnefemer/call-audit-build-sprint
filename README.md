@@ -83,9 +83,9 @@ When `LLM_API_KEY` is empty, the worker and this command use local rules. Cost p
 
 ## Deploy
 
-Backend files are in `infra/`. The planned host is an Oracle Cloud Always Free VM. The web build is meant for Cloudflare Pages. Workflows run only when started by hand. See `infra/DEPLOY.md`.
+Backend files are in `infra/`. The brief's planned host is an Oracle Cloud Always Free VM with Cloudflare Pages for the web build. A free always-on VM was not available, so an interim Render Blueprint is in [`render.yaml`](render.yaml) (API, private worker, web) for the demo only; this is not the production deploy shape. Steps: [docs/RENDER_DEPLOY.md](docs/RENDER_DEPLOY.md). Workflows run only when started by hand. See also `infra/DEPLOY.md`.
 
 ## Known gaps
 
-- Live deploy is not done until the VM and Pages project exist.
+- Live Render deploy still needs push + Blueprint Apply. Prod should not stay on this Render layout.
 - Model agreement and cost against a hosted model are not fully measured; evals score with local rules when no key is set.
