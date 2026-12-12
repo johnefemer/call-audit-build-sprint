@@ -27,6 +27,7 @@ Solo delivery on personal branch `yousuf-001` (hiring contact confirmed; no team
 | [docs/SUBMISSION.md](docs/SUBMISSION.md) | Branches, PRs, freeze rules |
 | [docs/qa-policy.md](docs/qa-policy.md) | Checklist, service policy, transcript format |
 | [data/sample-calls.json](data/sample-calls.json) | Format examples including new-connection calls (not the eval set) |
+| [data/review-queue.json](data/review-queue.json) | Invalid transcripts that ingest holds for the Review screen |
 
 ## Local run
 

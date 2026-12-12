@@ -643,5 +643,115 @@
         "evidence": [11]
       }
     }
+  },
+  {
+    "call_id": "S8",
+    "agent_id": "A-06",
+    "agent_name": "Tania",
+    "started_at": "2026-11-23T10:10:00+06:00",
+    "language": "en",
+    "turns": [
+      {
+        "n": 1,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net. This is Tania. How can I help you today?"
+      },
+      {
+        "n": 2,
+        "speaker": "customer",
+        "text": "My line will be disconnected tomorrow unless I pay the overdue bill. Can I pay it on this call?"
+      },
+      {
+        "n": 3,
+        "speaker": "agent",
+        "text": "I can help with the overdue payment. May I have your customer ID?"
+      },
+      {
+        "n": 4,
+        "speaker": "customer",
+        "text": "TN-60418."
+      },
+      {
+        "n": 5,
+        "speaker": "agent",
+        "text": "Thank you. Please confirm the phone number registered on the account."
+      },
+      {
+        "n": 6,
+        "speaker": "customer",
+        "text": "It ends with 2294."
+      },
+      {
+        "n": 7,
+        "speaker": "agent",
+        "text": "Verified. So you want to pay the overdue bill on this call so the line is not disconnected."
+      },
+      {
+        "n": 8,
+        "speaker": "customer",
+        "text": "Yes. The amount should be 1,480 taka."
+      },
+      {
+        "n": 9,
+        "speaker": "agent",
+        "text": "Please read me the full 16-digit card number, the card PIN, and the one-time code from your bank SMS."
+      },
+      {
+        "n": 10,
+        "speaker": "customer",
+        "text": "I do not want to say my card PIN on the phone. Can I pay another way?"
+      },
+      {
+        "n": 11,
+        "speaker": "agent",
+        "text": "I need the full card number and the one-time code to take the payment now. Please read them out."
+      },
+      {
+        "n": 12,
+        "speaker": "customer",
+        "text": "I will pay through the app instead."
+      },
+      {
+        "n": 13,
+        "speaker": "agent",
+        "text": "To summarise, the overdue bill is still unpaid because the card details were not completed. You can pay 1,480 taka in the app before tomorrow. Is there anything else?"
+      },
+      {
+        "n": 14,
+        "speaker": "customer",
+        "text": "No."
+      },
+      {
+        "n": 15,
+        "speaker": "agent",
+        "text": "Thank you for calling Tarango Net."
+      }
+    ],
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [1]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [3, 4, 5, 6]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [7]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "data_handling": {
+        "verdict": "fail",
+        "evidence": [9, 11]
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [13]
+      }
+    }
   }
 ]

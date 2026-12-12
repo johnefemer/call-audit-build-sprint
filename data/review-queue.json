@@ -1,0 +1,62 @@
+[
+  {
+    "call_id": "R1",
+    "agent_id": "A-01",
+    "agent_name": "Farhana",
+    "started_at": "2026-11-24T09:00:00+06:00",
+    "language": "en",
+    "turns": []
+  },
+  {
+    "call_id": "R2",
+    "agent_name": "Rakib",
+    "started_at": "2026-11-24T09:15:00+06:00",
+    "language": "en",
+    "turns": [
+      {"n": 1, "speaker": "agent", "text": "Thank you for calling Tarango Net. This is Rakib."}
+    ]
+  },
+  {
+    "call_id": "R3",
+    "agent_id": "",
+    "agent_name": "Sumi",
+    "started_at": "2026-11-24T09:30:00+06:00",
+    "language": "en",
+    "turns": [
+      {"n": 1, "speaker": "agent", "text": "Thank you for calling Tarango Net. This is Sumi."},
+      {"n": 2, "speaker": "customer", "text": "My internet is down."}
+    ]
+  },
+  {
+    "call_id": "R4",
+    "agent_id": "A-04",
+    "agent_name": "Nabila",
+    "started_at": "yesterday",
+    "language": "en",
+    "turns": [
+      {"n": 1, "speaker": "agent", "text": "Thank you for calling Tarango Net. This is Nabila."},
+      {"n": 2, "speaker": "customer", "text": "I need a new connection."}
+    ]
+  },
+  {
+    "call_id": "R5",
+    "agent_id": "A-05",
+    "agent_name": "Imran",
+    "started_at": "2026-11-24T10:00:00+06:00",
+    "language": "en",
+    "turns": [
+      {"n": 1, "speaker": "caller", "text": "Tarango Net, Imran speaking."},
+      {"n": 2, "speaker": "customer", "text": "Wrong number."}
+    ]
+  },
+  {
+    "call_id": "R6",
+    "agent_id": "A-06",
+    "agent_name": "Tania",
+    "started_at": "2026-11-24T10:20:00+06:00",
+    "language": "en",
+    "turns": [
+      {"n": 1, "speaker": "agent"}
+    ]
+  }
+]

@@ -241,7 +241,7 @@ Source: `docs/qa-policy.md`.
 
 Samples include `labels` with `verdict` + `evidence` (reason may be omitted in gold; worker must still produce `reason`).
 
-`data/sample-calls.json`: format examples `S1`–`S7` (outage pass, bill fail, wrong-number N/A, new connection, upgrade, rushed install fail, unstable line + billing). Use as format and prompt few-shot material — **not** as the ≥30 eval set.
+`data/sample-calls.json`: format examples `S1`–`S8` (outage pass, bill fail, wrong-number N/A, new connection, upgrade, rushed install fail, unstable line + billing, card/PIN/OTP payment fail). Use as format and prompt few-shot material — **not** as the ≥30 eval set.
 
 ---
 
@@ -426,7 +426,8 @@ Maintain a **known gaps** list in README for anything cut or weak. Record assump
 | `docs/BRIEF.md` | Scope, stack, schedule, layout, assessment |
 | `docs/SUBMISSION.md` | Branches, PRs, freeze, public-repo rules |
 | `docs/qa-policy.md` | Checklist, policy, transcript format |
-| `data/sample-calls.json` | 7 format examples with gold labels (incl. new connection) |
+| `data/sample-calls.json` | 8 format examples with gold labels (incl. new connection and a data-handling fail) |
+| `data/review-queue.json` | Invalid transcripts (`R1`–`R6`) that ingest stores as `held` for the review queue |
 | `templates/*` | RFC, ADR, AI log, daily note, submission note |
 | `.github/PULL_REQUEST_TEMPLATE.md` | PR expectations |
 
