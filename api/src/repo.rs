@@ -8,6 +8,7 @@ use uuid::Uuid;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AuditStatus {
     Queued,
+    Processing,
     Done,
     NeedsReview,
     Failed,
@@ -17,6 +18,7 @@ impl AuditStatus {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Queued => "queued",
+            Self::Processing => "processing",
             Self::Done => "done",
             Self::NeedsReview => "needs_review",
             Self::Failed => "failed",
@@ -26,6 +28,7 @@ impl AuditStatus {
     fn parse(value: &str) -> Result<Self> {
         match value {
             "queued" => Ok(Self::Queued),
+            "processing" => Ok(Self::Processing),
             "done" => Ok(Self::Done),
             "needs_review" => Ok(Self::NeedsReview),
             "failed" => Ok(Self::Failed),
@@ -349,6 +352,19 @@ pub async fn list_audit_items(pool: &PgPool, audit_id: Uuid) -> Result<Vec<ItemR
 }
 
 pub async fn stale_queued_audits(pool: &PgPool) -> Result<Vec<Uuid>> {
+    sqlx::query(
+        r#"
+        UPDATE audits
+        SET status = 'queued', claimed_at = NULL
+        WHERE status = 'processing'
+          AND claimed_at IS NOT NULL
+          AND claimed_at < now() - interval '3 minutes'
+        "#,
+    )
+    .execute(pool)
+    .await
+    .context("reset stuck processing audits")?;
+
     let rows: Vec<(Uuid,)> = sqlx::query_as(
         r#"
         SELECT id FROM audits
@@ -359,6 +375,23 @@ pub async fn stale_queued_audits(pool: &PgPool) -> Result<Vec<Uuid>> {
     .await
     .context("list stale queued audits")?;
     Ok(rows.into_iter().map(|row| row.0).collect())
+}
+
+pub async fn purge_expired_sessions(pool: &PgPool) -> Result<u64> {
+    let result = sqlx::query("DELETE FROM sessions WHERE expires_at < now()")
+        .execute(pool)
+        .await
+        .context("purge expired sessions")?;
+    Ok(result.rows_affected())
+}
+
+pub fn is_unique_violation(err: &anyhow::Error) -> bool {
+    err.chain().any(|cause| {
+        matches!(
+            cause.downcast_ref::<sqlx::Error>(),
+            Some(sqlx::Error::Database(db)) if db.code().as_deref() == Some("23505")
+        )
+    })
 }
 
 #[allow(dead_code)]

@@ -4,14 +4,11 @@ use std::time::Instant;
 
 use anyhow::{Context, Result};
 use audit::{build_prompt, checked, cost_usd, local_audit, MODEL_TIMEOUT_SECS, PROMPT_VERSION};
-use shared::{policy_version_for, AuditResult, Call};
+use shared::{policy_version_for, AuditResult, Call, AUDIT_JOBS_GROUP, AUDIT_JOBS_STREAM};
 use sqlx::postgres::PgPoolOptions;
 use sqlx::types::Json;
 use sqlx::PgPool;
 use uuid::Uuid;
-
-const STREAM: &str = "call_audit:audit.jobs";
-const GROUP: &str = "workers";
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -35,7 +32,7 @@ async fn main() -> Result<()> {
     let slots = std::sync::Arc::new(tokio::sync::Semaphore::new(limit));
     tracing::info!("worker started");
     loop {
-        if let Err(err) = claim_stale(&client, &pool, &consumer).await {
+        if let Err(err) = claim_stale(&client, &pool, &consumer, &slots).await {
             tracing::error!(error = %err, "claim failed");
         }
         match read_job(&client, &consumer).await {
@@ -65,8 +62,8 @@ async fn ensure_group(client: &redis::Client) -> Result<()> {
     let mut conn = client.get_multiplexed_async_connection().await?;
     let created: Result<String, redis::RedisError> = redis::cmd("XGROUP")
         .arg("CREATE")
-        .arg(STREAM)
-        .arg(GROUP)
+        .arg(AUDIT_JOBS_STREAM)
+        .arg(AUDIT_JOBS_GROUP)
         .arg("0")
         .arg("MKSTREAM")
         .query_async(&mut conn)
@@ -84,37 +81,63 @@ async fn read_job(client: &redis::Client, consumer: &str) -> Result<Option<(Stri
     let reply: Result<redis::streams::StreamReadReply, redis::RedisError> =
         redis::cmd("XREADGROUP")
             .arg("GROUP")
-            .arg(GROUP)
+            .arg(AUDIT_JOBS_GROUP)
             .arg(consumer)
             .arg("COUNT")
             .arg(1)
             .arg("BLOCK")
             .arg(5000)
             .arg("STREAMS")
-            .arg(STREAM)
+            .arg(AUDIT_JOBS_STREAM)
             .arg(">")
             .query_async(&mut conn)
             .await;
     match reply {
-        Ok(reply) => Ok(parse_reply(reply)),
+        Ok(reply) => match parse_reply(reply) {
+            ParseOutcome::Job(job) => Ok(Some(job)),
+            ParseOutcome::Bad(id) => {
+                let _ = ack(client, &id).await;
+                Ok(None)
+            }
+            ParseOutcome::Empty => Ok(None),
+        },
         Err(err) if err.to_string().contains("timed out") => Ok(None),
         Err(err) => Err(err.into()),
     }
 }
 
-fn parse_reply(reply: redis::streams::StreamReadReply) -> Option<(String, Uuid)> {
-    let stream = reply.keys.first()?;
-    let entry = stream.ids.first()?;
-    let audit_id = entry.get::<String>("audit_id")?;
-    let audit_id = Uuid::parse_str(&audit_id).ok()?;
-    Some((entry.id.clone(), audit_id))
+enum ParseOutcome {
+    Empty,
+    Job((String, Uuid)),
+    Bad(String),
 }
 
-async fn claim_stale(client: &redis::Client, pool: &PgPool, consumer: &str) -> Result<()> {
+fn parse_reply(reply: redis::streams::StreamReadReply) -> ParseOutcome {
+    let Some(stream) = reply.keys.first() else {
+        return ParseOutcome::Empty;
+    };
+    let Some(entry) = stream.ids.first() else {
+        return ParseOutcome::Empty;
+    };
+    let Some(audit_id) = entry.get::<String>("audit_id") else {
+        return ParseOutcome::Bad(entry.id.clone());
+    };
+    match Uuid::parse_str(&audit_id) {
+        Ok(audit_id) => ParseOutcome::Job((entry.id.clone(), audit_id)),
+        Err(_) => ParseOutcome::Bad(entry.id.clone()),
+    }
+}
+
+async fn claim_stale(
+    client: &redis::Client,
+    pool: &PgPool,
+    consumer: &str,
+    slots: &std::sync::Arc<tokio::sync::Semaphore>,
+) -> Result<()> {
     let mut conn = client.get_multiplexed_async_connection().await?;
     let reply: redis::Value = redis::cmd("XAUTOCLAIM")
-        .arg(STREAM)
-        .arg(GROUP)
+        .arg(AUDIT_JOBS_STREAM)
+        .arg(AUDIT_JOBS_GROUP)
         .arg(consumer)
         .arg(60_000)
         .arg("0-0")
@@ -123,11 +146,17 @@ async fn claim_stale(client: &redis::Client, pool: &PgPool, consumer: &str) -> R
         .query_async(&mut conn)
         .await?;
     for (id, audit_id) in claimed_jobs(&reply) {
-        if let Err(err) = process(pool, audit_id).await {
-            tracing::error!(error = %err, "claimed audit failed");
-            let _ = mark_review(pool, audit_id).await;
-        }
-        let _ = ack(client, &id).await;
+        let permit = slots.clone().acquire_owned().await?;
+        let pool = pool.clone();
+        let client = client.clone();
+        tokio::spawn(async move {
+            let _permit = permit;
+            if let Err(err) = process(&pool, audit_id).await {
+                tracing::error!(error = %err, "claimed audit failed");
+                let _ = mark_review(&pool, audit_id).await;
+            }
+            let _ = ack(&client, &id).await;
+        });
     }
     Ok(())
 }
@@ -160,6 +189,9 @@ fn claimed_jobs(reply: &redis::Value) -> Vec<(String, uuid::Uuid)> {
         }
         if let Some(audit_id) = audit_id.and_then(|value| uuid::Uuid::parse_str(&value).ok()) {
             jobs.push((id, audit_id));
+        } else {
+            // leave malformed entries for the next reclaim cycle; they get dropped after ack in read_job path
+            let _ = id;
         }
     }
     jobs
@@ -176,41 +208,50 @@ fn value_text(value: Option<&redis::Value>) -> Option<String> {
 async fn ack(client: &redis::Client, id: &str) -> Result<()> {
     let mut conn = client.get_multiplexed_async_connection().await?;
     let _: i64 = redis::cmd("XACK")
-        .arg(STREAM)
-        .arg(GROUP)
+        .arg(AUDIT_JOBS_STREAM)
+        .arg(AUDIT_JOBS_GROUP)
         .arg(id)
         .query_async(&mut conn)
         .await?;
     Ok(())
 }
 
-async fn process(pool: &PgPool, audit_id: Uuid) -> Result<()> {
-    let row: Option<(String, String, Json<Call>)> = sqlx::query_as(
+async fn claim_audit(pool: &PgPool, audit_id: Uuid) -> Result<Option<Call>> {
+    let row: Option<(Json<Call>,)> = sqlx::query_as(
         r#"
-        SELECT a.status, a.call_id, c.transcript
-        FROM audits a
-        JOIN calls c ON c.call_id = a.call_id
-        WHERE a.id = $1
+        WITH claimed AS (
+            UPDATE audits
+            SET status = 'processing', claimed_at = now()
+            WHERE id = $1
+              AND (
+                status = 'queued'
+                OR (
+                    status = 'processing'
+                    AND claimed_at IS NOT NULL
+                    AND claimed_at < now() - interval '3 minutes'
+                )
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM audit_items WHERE audit_id = $1
+              )
+            RETURNING call_id
+        )
+        SELECT c.transcript
+        FROM claimed
+        JOIN calls c ON c.call_id = claimed.call_id
         "#,
     )
     .bind(audit_id)
     .fetch_optional(pool)
     .await?;
-    let Some((status, _call_id, transcript)) = row else {
+    Ok(row.map(|row| row.0 .0))
+}
+
+async fn process(pool: &PgPool, audit_id: Uuid) -> Result<()> {
+    let Some(call) = claim_audit(pool, audit_id).await? else {
         return Ok(());
     };
-    if status != "queued" {
-        return Ok(());
-    }
-    let existing: (i64,) = sqlx::query_as("SELECT count(*) FROM audit_items WHERE audit_id = $1")
-        .bind(audit_id)
-        .fetch_one(pool)
-        .await?;
-    if existing.0 > 0 {
-        return Ok(());
-    }
 
-    let call = transcript.0;
     let started = Instant::now();
     let key = std::env::var("LLM_API_KEY").unwrap_or_default();
     let (result, model, model_version, tokens_in, tokens_out) = if key.is_empty() {
@@ -353,10 +394,16 @@ async fn call_model(
 }
 
 async fn mark_review(pool: &PgPool, audit_id: Uuid) -> Result<()> {
-    sqlx::query("UPDATE audits SET status = 'needs_review' WHERE id = $1 AND status = 'queued'")
-        .bind(audit_id)
-        .execute(pool)
-        .await?;
+    sqlx::query(
+        r#"
+        UPDATE audits
+        SET status = 'needs_review'
+        WHERE id = $1 AND status IN ('queued', 'processing')
+        "#,
+    )
+    .bind(audit_id)
+    .execute(pool)
+    .await?;
     Ok(())
 }
 
@@ -374,12 +421,12 @@ async fn store(
     cost: f64,
     result: Option<&AuditResult>,
 ) -> Result<()> {
-    sqlx::query(
+    let updated = sqlx::query(
         r#"
         UPDATE audits
         SET status = $2, model = $3, model_version = $4, prompt_version = $5,
             policy_version = $6, latency_ms = $7, tokens_in = $8, tokens_out = $9, cost_usd = $10
-        WHERE id = $1
+        WHERE id = $1 AND status = 'processing'
         "#,
     )
     .bind(audit_id)
@@ -394,6 +441,10 @@ async fn store(
     .bind(cost)
     .execute(pool)
     .await?;
+
+    if updated.rows_affected() == 0 {
+        return Ok(());
+    }
 
     if let Some(result) = result {
         for (item, item_result) in result.iter() {

@@ -7,6 +7,7 @@ mod routes;
 
 use std::time::Duration;
 
+use axum::extract::DefaultBodyLimit;
 use axum::http::{HeaderValue, Method};
 use axum::routing::{get, post};
 use axum::{Json, Router};
@@ -36,7 +37,8 @@ fn app(state: Option<AppState>) -> Router {
                 .route("/metrics", get(routes::metrics))
                 .route("/openapi.json", get(openapi))
                 .route("/docs", get(docs))
-                .with_state(state),
+                .with_state(state)
+                .layer(DefaultBodyLimit::max(2 * 1024 * 1024)),
         )
     } else {
         router
@@ -102,6 +104,9 @@ async fn openapi() -> Json<Value> {
 async fn sweep(state: AppState) {
     loop {
         tokio::time::sleep(Duration::from_secs(60)).await;
+        if let Err(err) = repo::purge_expired_sessions(&state.pool).await {
+            tracing::error!(error = %err, "session purge failed");
+        }
         match repo::stale_queued_audits(&state.pool).await {
             Ok(ids) => {
                 for id in ids {
@@ -592,7 +597,7 @@ mod tests {
             .await
             .expect("redis");
         let reply: redis::streams::StreamRangeReply = redis::cmd("XRANGE")
-            .arg(queue::STREAM)
+            .arg(shared::AUDIT_JOBS_STREAM)
             .arg("-")
             .arg("+")
             .query_async(&mut conn)
