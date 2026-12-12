@@ -19,4 +19,4 @@ Hash the canonical JSON of the parsed call with SHA-256. The same `call_id` and 
 
 ## Consequences
 
-Whitespace in the request body does not create a new audit. A changed transcript under the same id is rejected.
+Whitespace in the request body does not create a new audit. A changed transcript under the same id is rejected. Concurrent uploads that hit the unique `call_id` constraints map back to duplicate or conflict instead of 500. There is at most one audit row per call.

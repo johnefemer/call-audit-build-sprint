@@ -19,4 +19,4 @@ Use Redis Streams. The stream is `call_audit:audit.jobs`, with consumer group `w
 
 ## Consequences
 
-Delivery is at least once. The worker ignores an audit that is no longer queued or already has items. A sweeper republishes audits still queued after five minutes.
+Delivery is at least once. The worker claims an audit into `processing` before it runs the model, so two consumers do not audit the same row. Stuck `processing` rows older than three minutes return to `queued`. Bad stream entries are acked. The stream is trimmed with approximate `MAXLEN`. A sweeper republishes audits still queued after five minutes.
