@@ -26,6 +26,7 @@ services:
       AUTH_AGENT_USERNAME: ${AUTH_AGENT_USERNAME:-agent}
       AUTH_AGENT_PASSWORD: ${AUTH_AGENT_PASSWORD}
       API_AGENT_ID: ${API_AGENT_ID:-A-01}
+      WEB_ORIGIN: ${WEB_ORIGIN}
     depends_on:
       - postgres
       - redis
@@ -37,6 +38,7 @@ services:
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       LLM_MODEL: ${LLM_MODEL:-openrouter/free}
       LLM_BASE_URL: ${LLM_BASE_URL:-https://openrouter.ai/api/v1}
+      LLM_API_KEY: ${LLM_API_KEY}
     depends_on:
       - postgres
       - redis
