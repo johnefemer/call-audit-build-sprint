@@ -1,3 +1,4 @@
+mod analytics;
 mod auth;
 mod db;
 mod routes;
@@ -18,14 +19,16 @@ pub struct AppState {
     pub mq: Arc<Connection>,
     pub jwt_secret: String,
     pub audit_queue: String,
+    pub clickhouse_url: String,
 }
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     tracing_subscriber::registry()
-        .with(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
-            "api=info,tower_http=info,sqlx=warn".into()
-        }))
+        .with(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| "api=info,tower_http=info,sqlx=warn".into()),
+        )
         .with(tracing_subscriber::fmt::layer().json())
         .init();
 
@@ -35,6 +38,8 @@ async fn main() -> anyhow::Result<()> {
     let amqp_url = std::env::var("AMQP_URL").context("AMQP_URL required")?;
     let jwt_secret = std::env::var("JWT_SECRET").unwrap_or_else(|_| "dev-secret-change-me".into());
     let audit_queue = std::env::var("AUDIT_QUEUE").unwrap_or_else(|_| "audit.jobs".into());
+    let clickhouse_url = std::env::var("CLICKHOUSE_URL")
+        .unwrap_or_else(|_| "http://default:clickhouse@localhost:8123".into());
     let listen = std::env::var("API_LISTEN").unwrap_or_else(|_| "0.0.0.0:3000".into());
 
     let db = PgPoolOptions::new()
@@ -43,7 +48,10 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("connect postgres")?;
 
-    sqlx::migrate!("./migrations").run(&db).await.context("migrate")?;
+    sqlx::migrate!("./migrations")
+        .run(&db)
+        .await
+        .context("migrate")?;
     db::seed_users(&db).await?;
 
     let mq = Connection::connect(&amqp_url, ConnectionProperties::default())
@@ -68,6 +76,7 @@ async fn main() -> anyhow::Result<()> {
         mq: Arc::new(mq),
         jwt_secret,
         audit_queue,
+        clickhouse_url,
     };
 
     let app = Router::new()

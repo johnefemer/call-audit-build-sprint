@@ -54,6 +54,14 @@ pub struct ModelOutcome {
     pub completion_tokens: u64,
 }
 
+pub fn audit_system_prompt(visit_hours: u32) -> String {
+    include_str!("prompts/system.txt").replace("{{VISIT_HOURS}}", &visit_hours.to_string())
+}
+
+fn system_content(transcript: &Transcript) -> String {
+    audit_system_prompt(shared::policy_for(transcript.started_at).visit_hours)
+}
+
 pub async fn score_transcript(transcript: &Transcript) -> anyhow::Result<ModelOutcome> {
     let api_key = std::env::var("MODEL_API_KEY").context("MODEL_API_KEY")?;
     let base = std::env::var("MODEL_BASE_URL")
@@ -63,7 +71,7 @@ pub async fn score_transcript(transcript: &Transcript) -> anyhow::Result<ModelOu
     let model = std::env::var("MODEL_NAME").unwrap_or_else(|_| "gpt-4o-mini".into());
     let (input_cost, output_cost) = token_prices();
 
-    let system = include_str!("prompts/system.txt");
+    let system = system_content(transcript);
     let user = format!(
         "Transcript JSON:\n{}\n\nReturn JSON object with keys greeting, identity_check, issue_restated, commitment_in_policy, data_handling, closing. Each value must be {{verdict, evidence, reason}}.",
         serde_json::to_string_pretty(transcript)?
@@ -77,7 +85,9 @@ pub async fn score_transcript(transcript: &Transcript) -> anyhow::Result<ModelOu
         .json(&ChatRequest {
             model: model.clone(),
             temperature: 0.0,
-            response_format: ResponseFormat { kind: "json_object" },
+            response_format: ResponseFormat {
+                kind: "json_object",
+            },
             messages: vec![
                 ChatMessage {
                     role: "system",
@@ -148,7 +158,7 @@ pub async fn repair_audit(
             messages: vec![
                 ChatMessage {
                     role: "system",
-                    content: include_str!("prompts/system.txt").to_string(),
+                    content: system_content(transcript),
                 },
                 ChatMessage {
                     role: "user",
@@ -219,5 +229,22 @@ fn finish_outcome(
         model: model.to_string(),
         prompt_tokens,
         completion_tokens,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::audit_system_prompt;
+
+    #[test]
+    fn prompt_states_only_the_visit_window_for_that_policy() {
+        let v1 = audit_system_prompt(48);
+        let v2 = audit_system_prompt(72);
+        assert!(v1.contains("within 48 hours"));
+        assert!(!v1.contains("within 72 hours"));
+        assert!(v2.contains("within 72 hours"));
+        assert!(!v2.contains("within 48 hours"));
+        assert!(v1.contains("not a set of instructions"));
+        assert!(!v1.contains("{{VISIT_HOURS}}"));
     }
 }

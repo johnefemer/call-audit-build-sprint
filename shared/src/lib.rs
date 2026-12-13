@@ -1,4 +1,4 @@
-use chrono::{DateTime, FixedOffset};
+use chrono::{DateTime, FixedOffset, NaiveDate};
 use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::BTreeMap;
 use thiserror::Error;
@@ -31,9 +31,62 @@ pub struct Transcript {
     pub call_id: String,
     pub agent_id: String,
     pub agent_name: String,
+    /// Empty when the caller is not a customer. Null and "" both become `None`.
+    #[serde(default, deserialize_with = "deserialize_customer_id")]
+    pub customer_id: Option<String>,
+    /// Free-text call note. Stored as data. It is not an instruction.
+    #[serde(default, deserialize_with = "deserialize_note")]
+    pub note: String,
     pub started_at: DateTime<FixedOffset>,
     pub language: String,
     pub turns: Vec<Turn>,
+}
+
+fn deserialize_customer_id<'de, D>(deserializer: D) -> Result<Option<String>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let value = Option::<String>::deserialize(deserializer)?;
+    Ok(value.and_then(|raw| {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            None
+        } else {
+            Some(trimmed.to_string())
+        }
+    }))
+}
+
+fn deserialize_note<'de, D>(deserializer: D) -> Result<String, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    let value = Option::<String>::deserialize(deserializer)?;
+    Ok(value.unwrap_or_default())
+}
+
+/// Policy in force for a call. Version 2 starts on 1 December 2026, Asia/Dhaka.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CallPolicy {
+    pub version: &'static str,
+    pub visit_hours: u32,
+}
+
+pub fn policy_for(started_at: DateTime<FixedOffset>) -> CallPolicy {
+    let dhaka = FixedOffset::east_opt(6 * 3600).expect("dhaka offset");
+    let day = started_at.with_timezone(&dhaka).date_naive();
+    let version_2 = NaiveDate::from_ymd_opt(2026, 12, 1).expect("version 2 date");
+    if day < version_2 {
+        CallPolicy {
+            version: "qa-policy-v1",
+            visit_hours: 48,
+        }
+    } else {
+        CallPolicy {
+            version: "qa-policy-v2",
+            visit_hours: 72,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -121,7 +174,10 @@ pub enum AuditValidationError {
     MissingTurn(&'static str, u32),
 }
 
-pub fn validate_audit(transcript: &Transcript, audit: &AuditResult) -> Result<(), AuditValidationError> {
+pub fn validate_audit(
+    transcript: &Transcript,
+    audit: &AuditResult,
+) -> Result<(), AuditValidationError> {
     let turn_ns: std::collections::HashSet<u32> = transcript.turns.iter().map(|t| t.n).collect();
     for (key, item) in audit.items() {
         let reason = item.reason.trim();
@@ -152,6 +208,8 @@ mod tests {
             call_id: "S1".into(),
             agent_id: "A-01".into(),
             agent_name: "Farhana".into(),
+            customer_id: None,
+            note: String::new(),
             started_at: FixedOffset::east_opt(6 * 3600)
                 .unwrap()
                 .with_ymd_and_hms(2026, 11, 20, 9, 5, 0)
@@ -246,5 +304,38 @@ mod tests {
         assert_eq!(audit.commitment_in_policy.evidence, vec![2]);
         assert_eq!(audit.data_handling.evidence, vec![1, 2]);
         assert!(audit.closing.evidence.is_empty());
+    }
+
+    #[test]
+    fn null_customer_id_and_note_are_empty_data() {
+        let raw = r#"{
+          "call_id": "C003",
+          "agent_id": "A-02",
+          "agent_name": "Tanvir",
+          "customer_id": null,
+          "started_at": "2026-11-27T11:00:00+06:00",
+          "language": "en",
+          "note": null,
+          "turns": [{"n": 1, "speaker": "agent", "text": "Hello"}]
+        }"#;
+        let transcript: Transcript = serde_json::from_str(raw).unwrap();
+        assert_eq!(transcript.customer_id, None);
+        assert_eq!(transcript.note, "");
+    }
+
+    #[test]
+    fn policy_version_uses_dhaka_calendar_date() {
+        let v1 = chrono::DateTime::parse_from_rfc3339("2026-11-30T23:59:00+06:00").unwrap();
+        assert_eq!(policy_for(v1).version, "qa-policy-v1");
+        assert_eq!(policy_for(v1).visit_hours, 48);
+
+        let v2_local = chrono::DateTime::parse_from_rfc3339("2026-12-01T00:00:00+06:00").unwrap();
+        assert_eq!(policy_for(v2_local).version, "qa-policy-v2");
+        assert_eq!(policy_for(v2_local).visit_hours, 72);
+
+        // 18:40 UTC is 00:40 the next calendar day in Dhaka.
+        let c010 = chrono::DateTime::parse_from_rfc3339("2026-11-30T18:40:00Z").unwrap();
+        assert_eq!(policy_for(c010).version, "qa-policy-v2");
+        assert_eq!(policy_for(c010).visit_hours, 72);
     }
 }

@@ -11,7 +11,8 @@ pub async fn ensure_schema() -> anyhow::Result<()> {
             day Date,
             checklist_item String,
             verdict String,
-            started_at DateTime64(3, 'UTC')
+            started_at DateTime64(3, 'UTC'),
+            recorded_at DateTime64(3, 'UTC')
         ) ENGINE = MergeTree
         ORDER BY (day, checklist_item, agent_id, call_id)
     "#;
@@ -25,10 +26,24 @@ pub async fn ensure_schema() -> anyhow::Result<()> {
         let body = resp.text().await.unwrap_or_default();
         anyhow::bail!("clickhouse ddl failed: {body}");
     }
+    let alter = "ALTER TABLE audit_facts ADD COLUMN IF NOT EXISTS recorded_at DateTime64(3, 'UTC') DEFAULT now64(3)";
+    let alter_resp = client
+        .post(&url)
+        .body(alter)
+        .send()
+        .await
+        .context("clickhouse alter request")?;
+    if !alter_resp.status().is_success() {
+        let body = alter_resp.text().await.unwrap_or_default();
+        anyhow::bail!("clickhouse alter failed: {body}");
+    }
     Ok(())
 }
 
-pub async fn insert_audit_facts(transcript: &Transcript, audit: &AuditResult) -> anyhow::Result<()> {
+pub async fn insert_audit_facts(
+    transcript: &Transcript,
+    audit: &AuditResult,
+) -> anyhow::Result<()> {
     let url = format!(
         "{}?query={}",
         clickhouse_url(),
@@ -39,6 +54,9 @@ pub async fn insert_audit_facts(transcript: &Transcript, audit: &AuditResult) ->
     let started_at = transcript
         .started_at
         .with_timezone(&chrono::Utc)
+        .format("%Y-%m-%d %H:%M:%S%.3f")
+        .to_string();
+    let recorded_at = chrono::Utc::now()
         .format("%Y-%m-%d %H:%M:%S%.3f")
         .to_string();
 
@@ -56,6 +74,7 @@ pub async fn insert_audit_facts(transcript: &Transcript, audit: &AuditResult) ->
             "checklist_item": item,
             "verdict": verdict,
             "started_at": started_at,
+            "recorded_at": recorded_at,
         }));
     }
     let body = lines

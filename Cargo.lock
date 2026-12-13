@@ -102,6 +102,7 @@ dependencies = [
  "dotenvy",
  "jsonwebtoken",
  "lapin",
+ "reqwest",
  "serde",
  "serde_json",
  "shared",

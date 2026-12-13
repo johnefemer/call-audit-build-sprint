@@ -1,6 +1,6 @@
 use anyhow::Context;
 use serde::Deserialize;
-use shared::{validate_audit, CHECKLIST_KEYS, Transcript, Verdict};
+use shared::{validate_audit, Transcript, Verdict, CHECKLIST_KEYS};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use worker::audit::score_only;
@@ -39,10 +39,8 @@ async fn main() -> anyhow::Result<()> {
         );
     }
 
-    let mut totals: BTreeMap<&str, (u32, u32)> = CHECKLIST_KEYS
-        .iter()
-        .map(|k| (*k, (0u32, 0u32)))
-        .collect();
+    let mut totals: BTreeMap<&str, (u32, u32)> =
+        CHECKLIST_KEYS.iter().map(|k| (*k, (0u32, 0u32))).collect();
     let mut by_verdict: BTreeMap<&'static str, (u32, u32)> = BTreeMap::from([
         ("pass", (0, 0)),
         ("fail", (0, 0)),
@@ -58,7 +56,12 @@ async fn main() -> anyhow::Result<()> {
                 model_name = model;
                 cost_sum += cost;
                 scored += 1;
-                compare_item(&mut totals, "greeting", &call.labels, &audit.greeting.verdict);
+                compare_item(
+                    &mut totals,
+                    "greeting",
+                    &call.labels,
+                    &audit.greeting.verdict,
+                );
                 compare_item(
                     &mut totals,
                     "identity_check",

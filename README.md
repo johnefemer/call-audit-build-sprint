@@ -70,7 +70,7 @@ Measured run: **29/30** calls scored (`E025` failed on a transient model HTTP er
 ## Known gaps
 
 - Live VM / Cloudflare Pages / Actions secret wiring still depends on provided access. Compose, nginx, and a test+clippy workflow are in-repo; the SSH/Pages deploy steps are not connected.
-- Dashboard reads Postgres `latest_audits` (business days in Asia/Dhaka). The worker also writes ClickHouse facts; the API does not query ClickHouse yet.
+- Dashboard pass rates are read from ClickHouse facts (call id, agent id, Dhaka day, item, verdict). Postgres remains the system of record.
 - Call score is passes / applicable items, which matches the restored policy. Client note 15 (passes / six) is not used.
 - A long model outage retries three times in the worker, then marks the call `failed` without requeue. Uploads still succeed. A two-hour wait-without-second-audit path is not implemented.
 - One worker is below the peak-hour design rate in the RFC (about 18 calls/minute). No VM load test yet.

@@ -8,9 +8,10 @@ use chrono::{Duration, Utc};
 use lapin::options::BasicPublishOptions;
 use lapin::BasicProperties;
 use serde::Serialize;
-use serde_json::Value;
+use serde_json::{Map, Value};
 use shared::{AuditJob, Transcript};
 use sqlx::Row;
+use std::collections::{BTreeMap, HashSet};
 
 use crate::auth::{issue_token, AuthUser, Claims, LoginRequest, LoginResponse, Role};
 use crate::AppState;
@@ -188,10 +189,7 @@ pub fn classify_upload_item(value: &Value) -> Result<Transcript, (Option<String>
     let transcript: Transcript = match serde_json::from_value(value.clone()) {
         Ok(t) => t,
         Err(err) => {
-            return Err((
-                call_id,
-                format!("invalid transcript: {err}"),
-            ));
+            return Err((call_id, format!("invalid transcript: {err}")));
         }
     };
 
@@ -199,19 +197,140 @@ pub fn classify_upload_item(value: &Value) -> Result<Transcript, (Option<String>
         return Err((None, "call_id is required".into()));
     }
     if transcript.agent_id.trim().is_empty() {
-        return Err((
-            Some(transcript.call_id),
-            "agent_id is required".into(),
-        ));
+        return Err((Some(transcript.call_id), "agent_id is required".into()));
     }
     if transcript.turns.is_empty() {
-        return Err((
-            Some(transcript.call_id),
-            "transcript turns required".into(),
-        ));
+        return Err((Some(transcript.call_id), "transcript turns required".into()));
     }
     Ok(transcript)
 }
+
+#[derive(Debug)]
+pub enum UploadAction {
+    Insert(Transcript),
+    Duplicate {
+        call_id: String,
+    },
+    /// First row of a conflicting `call_id`. Stored as `held`. Not audited.
+    ConflictInsert {
+        call_id: String,
+        document: Value,
+    },
+    ConflictReported {
+        call_id: String,
+    },
+    Hold {
+        call_id: Option<String>,
+        reason: String,
+    },
+}
+
+/// Identical bodies collapse to one insert. Different bodies for one `call_id` are a conflict.
+pub fn plan_upload(items: &[Value]) -> Vec<UploadAction> {
+    struct Classified {
+        call_id: Option<String>,
+        parsed: Result<Transcript, String>,
+    }
+
+    let classified: Vec<Classified> = items
+        .iter()
+        .map(|item| match classify_upload_item(item) {
+            Ok(transcript) => Classified {
+                call_id: Some(transcript.call_id.clone()),
+                parsed: Ok(transcript),
+            },
+            Err((call_id, reason)) => Classified {
+                call_id,
+                parsed: Err(reason),
+            },
+        })
+        .collect();
+
+    let mut groups: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+    for (index, item) in classified.iter().enumerate() {
+        if let Some(call_id) = &item.call_id {
+            groups.entry(call_id.clone()).or_default().push(index);
+        }
+    }
+
+    let mut conflict_ids = HashSet::new();
+    for (call_id, indexes) in &groups {
+        if indexes.len() < 2 {
+            continue;
+        }
+        let parsed: Vec<&Transcript> = indexes
+            .iter()
+            .filter_map(|index| classified[*index].parsed.as_ref().ok())
+            .collect();
+        let any_invalid = indexes
+            .iter()
+            .any(|index| classified[*index].parsed.is_err());
+        let diverged = parsed.windows(2).any(|pair| pair[0] != pair[1]);
+        if any_invalid || diverged {
+            conflict_ids.insert(call_id.clone());
+        }
+    }
+
+    let mut emitted_conflict = HashSet::new();
+    let mut emitted_insert = HashSet::new();
+    let mut actions = Vec::with_capacity(items.len());
+    for item in classified {
+        if let Some(call_id) = item.call_id.clone() {
+            if conflict_ids.contains(&call_id) {
+                if emitted_conflict.insert(call_id.clone()) {
+                    let copies: Vec<Value> = groups[&call_id]
+                        .iter()
+                        .map(|index| items[*index].clone())
+                        .collect();
+                    actions.push(UploadAction::ConflictInsert {
+                        call_id,
+                        document: conflict_document(&copies),
+                    });
+                } else {
+                    actions.push(UploadAction::ConflictReported { call_id });
+                }
+                continue;
+            }
+        }
+        match item.parsed {
+            Err(reason) => actions.push(UploadAction::Hold {
+                call_id: item.call_id,
+                reason,
+            }),
+            Ok(transcript) => {
+                if !emitted_insert.insert(transcript.call_id.clone()) {
+                    actions.push(UploadAction::Duplicate {
+                        call_id: transcript.call_id,
+                    });
+                } else {
+                    actions.push(UploadAction::Insert(transcript));
+                }
+            }
+        }
+    }
+    actions
+}
+
+fn conflict_document(copies: &[Value]) -> Value {
+    let displayed = copies
+        .iter()
+        .max_by_key(|copy| {
+            copy.get("turns")
+                .and_then(|turns| turns.as_array())
+                .map(|turns| turns.len())
+                .unwrap_or(0)
+        })
+        .cloned()
+        .unwrap_or_else(|| Value::Object(Map::new()));
+    let mut object = displayed.as_object().cloned().unwrap_or_default();
+    object.insert(
+        "conflicting_copies".to_string(),
+        Value::Array(copies.to_vec()),
+    );
+    Value::Object(object)
+}
+
+const CONFLICT_REASON: &str = "conflicting transcripts for the same call_id";
 
 async fn upload_calls(
     State(state): State<AppState>,
@@ -233,12 +352,12 @@ async fn upload_calls(
     let mut duplicates = Vec::new();
     let mut held = Vec::new();
 
-    for (index, item) in items.into_iter().enumerate() {
-        let transcript = match classify_upload_item(&item) {
-            Ok(t) => t,
-            Err((call_id, reason)) => {
+    for (index, action) in plan_upload(&items).into_iter().enumerate() {
+        match action {
+            UploadAction::Hold { call_id, reason } => {
                 if let Some(id) = call_id.clone() {
-                    let inserted = insert_held(&state, &id, &item, &reason)
+                    let raw = items.get(index).cloned().unwrap_or(Value::Null);
+                    let inserted = insert_held(&state, &id, &raw, &reason)
                         .await
                         .map_err(internal)?;
                     if !should_enqueue_audit(inserted) {
@@ -251,37 +370,59 @@ async fn upload_calls(
                     call_id,
                     reason,
                 });
-                continue;
             }
-        };
-
-        let inserted = sqlx::query(
-            r#"
-            INSERT INTO calls (call_id, agent_id, agent_name, started_at, language, transcript, status)
-            VALUES ($1, $2, $3, $4, $5, $6, 'pending')
-            ON CONFLICT (call_id) DO NOTHING
-            "#,
-        )
-        .bind(&transcript.call_id)
-        .bind(&transcript.agent_id)
-        .bind(&transcript.agent_name)
-        .bind(transcript.started_at)
-        .bind(&transcript.language)
-        .bind(serde_json::to_value(&transcript).map_err(internal)?)
-        .execute(&state.db)
-        .await
-        .map_err(internal)?
-        .rows_affected();
-
-        if !should_enqueue_audit(inserted) {
-            duplicates.push(transcript.call_id);
-            continue;
+            UploadAction::Duplicate { call_id } => duplicates.push(call_id),
+            UploadAction::ConflictReported { call_id } => {
+                held.push(HeldRecord {
+                    index,
+                    call_id: Some(call_id),
+                    reason: CONFLICT_REASON.to_string(),
+                });
+            }
+            UploadAction::ConflictInsert { call_id, document } => {
+                let inserted = insert_held(&state, &call_id, &document, CONFLICT_REASON)
+                    .await
+                    .map_err(internal)?;
+                if !should_enqueue_audit(inserted) {
+                    held.push(HeldRecord {
+                        index,
+                        call_id: Some(call_id),
+                        reason: "conflicting transcript for an existing call_id".into(),
+                    });
+                    continue;
+                }
+                held.push(HeldRecord {
+                    index,
+                    call_id: Some(call_id),
+                    reason: CONFLICT_REASON.to_string(),
+                });
+            }
+            UploadAction::Insert(transcript) => {
+                let inserted = insert_pending(&state, &transcript)
+                    .await
+                    .map_err(internal)?;
+                if !should_enqueue_audit(inserted) {
+                    let same =
+                        existing_transcript_matches(&state, &transcript.call_id, &transcript)
+                            .await
+                            .map_err(internal)?;
+                    if same {
+                        duplicates.push(transcript.call_id);
+                    } else {
+                        held.push(HeldRecord {
+                            index,
+                            call_id: Some(transcript.call_id),
+                            reason: "conflicting transcript for an existing call_id".into(),
+                        });
+                    }
+                    continue;
+                }
+                publish_job(&state, &transcript.call_id)
+                    .await
+                    .map_err(internal)?;
+                accepted.push(transcript.call_id);
+            }
         }
-
-        publish_job(&state, &transcript.call_id)
-            .await
-            .map_err(internal)?;
-        accepted.push(transcript.call_id);
     }
 
     Ok(Json(UploadResponse {
@@ -289,6 +430,46 @@ async fn upload_calls(
         duplicates,
         held,
     }))
+}
+
+async fn insert_pending(state: &AppState, transcript: &Transcript) -> anyhow::Result<u64> {
+    let rows = sqlx::query(
+        r#"
+        INSERT INTO calls (
+            call_id, agent_id, agent_name, customer_id, note, started_at, language, transcript, status
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending')
+        ON CONFLICT (call_id) DO NOTHING
+        "#,
+    )
+    .bind(&transcript.call_id)
+    .bind(&transcript.agent_id)
+    .bind(&transcript.agent_name)
+    .bind(&transcript.customer_id)
+    .bind(&transcript.note)
+    .bind(transcript.started_at)
+    .bind(&transcript.language)
+    .bind(serde_json::to_value(transcript)?)
+    .execute(&state.db)
+    .await?
+    .rows_affected();
+    Ok(rows)
+}
+
+async fn existing_transcript_matches(
+    state: &AppState,
+    call_id: &str,
+    incoming: &Transcript,
+) -> anyhow::Result<bool> {
+    let stored: Option<Value> =
+        sqlx::query_scalar("SELECT transcript FROM calls WHERE call_id = $1")
+            .bind(call_id)
+            .fetch_optional(&state.db)
+            .await?;
+    let Some(stored) = stored else {
+        return Ok(false);
+    };
+    Ok(serde_json::from_value::<Transcript>(stored).ok().as_ref() == Some(incoming))
 }
 
 async fn insert_held(
@@ -317,16 +498,26 @@ async fn insert_held(
         .get("started_at")
         .and_then(|v| v.as_str())
         .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok());
+    let customer_id = raw
+        .get("customer_id")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    let note = raw.get("note").and_then(|v| v.as_str()).unwrap_or("");
     let rows = sqlx::query(
         r#"
-        INSERT INTO calls (call_id, agent_id, agent_name, started_at, language, transcript, status, hold_reason)
-        VALUES ($1, $2, $3, COALESCE($4, NOW()), $5, $6, 'held', $7)
+        INSERT INTO calls (
+            call_id, agent_id, agent_name, customer_id, note, started_at, language, transcript, status, hold_reason
+        )
+        VALUES ($1, $2, $3, $4, $5, COALESCE($6, NOW()), $7, $8, 'held', $9)
         ON CONFLICT (call_id) DO NOTHING
         "#,
     )
     .bind(call_id)
     .bind(agent_id)
     .bind(agent_name)
+    .bind(customer_id)
+    .bind(note)
     .bind(started_at)
     .bind(language)
     .bind(raw)
@@ -361,9 +552,8 @@ async fn list_calls(
     user: AuthUser,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
     let rows = match user.0.role {
-        Role::Supervisor => {
-            sqlx::query(
-                r#"
+        Role::Supervisor => sqlx::query(
+            r#"
                 SELECT c.call_id, c.agent_id, c.agent_name, c.started_at, c.language, c.status,
                        c.hold_reason, c.review_reason,
                        a.result AS audit
@@ -371,11 +561,10 @@ async fn list_calls(
                 LEFT JOIN latest_audits a ON a.call_id = c.call_id
                 ORDER BY c.started_at DESC
                 "#,
-            )
-            .fetch_all(&state.db)
-            .await
-            .map_err(internal)?
-        }
+        )
+        .fetch_all(&state.db)
+        .await
+        .map_err(internal)?,
         Role::Agent => {
             let agent_id = user.0.agent_id.clone().ok_or_else(|| {
                 (
@@ -477,8 +666,7 @@ async fn get_call(
     })))
 }
 
-/// Call score: share of applicable checklist items (not `not_applicable`) that passed.
-/// The policy file does not define a numeric score; this is the recorded assumption.
+/// Call score from `docs/qa-policy.md`: passes divided by items that are not `not_applicable`.
 pub fn call_score(audit: Option<&Value>) -> Option<f64> {
     let obj = audit?.as_object()?;
     let mut pass = 0.0;
@@ -516,104 +704,10 @@ async fn analytics_summary(
         })?),
     };
 
-    // Postgres aggregates for MVP; worker also writes ClickHouse facts for later scale.
-    let by_item = sqlx::query(
-        r#"
-        SELECT kv.key AS checklist_item,
-               COUNT(*) FILTER (WHERE kv.value->>'verdict' = 'pass')::float8
-                 / NULLIF(COUNT(*), 0) AS pass_rate
-        FROM calls c
-        JOIN latest_audits a ON a.call_id = c.call_id
-        CROSS JOIN LATERAL jsonb_each(a.result) AS kv(key, value)
-        WHERE c.status = 'completed'
-          AND ($1::text IS NULL OR c.agent_id = $1)
-        GROUP BY kv.key
-        ORDER BY kv.key
-        "#,
-    )
-    .bind(agent_id.clone())
-    .fetch_all(&state.db)
-    .await
-    .map_err(internal)?;
-
-    let by_agent = sqlx::query(
-        r#"
-        SELECT c.agent_id,
-               COUNT(*) FILTER (WHERE kv.value->>'verdict' = 'pass')::float8
-                 / NULLIF(COUNT(*), 0) AS pass_rate
-        FROM calls c
-        JOIN latest_audits a ON a.call_id = c.call_id
-        CROSS JOIN LATERAL jsonb_each(a.result) AS kv(key, value)
-        WHERE c.status = 'completed'
-          AND ($1::text IS NULL OR c.agent_id = $1)
-        GROUP BY c.agent_id
-        ORDER BY c.agent_id
-        "#,
-    )
-    .bind(agent_id.clone())
-    .fetch_all(&state.db)
-    .await
-    .map_err(internal)?;
-
-    let by_day = sqlx::query(
-        r#"
-        SELECT (c.started_at AT TIME ZONE 'Asia/Dhaka')::date AS day,
-               COUNT(*) FILTER (WHERE kv.value->>'verdict' = 'pass')::float8
-                 / NULLIF(COUNT(*), 0) AS pass_rate
-        FROM calls c
-        JOIN latest_audits a ON a.call_id = c.call_id
-        CROSS JOIN LATERAL jsonb_each(a.result) AS kv(key, value)
-        WHERE c.status = 'completed'
-          AND ($1::text IS NULL OR c.agent_id = $1)
-        GROUP BY day
-        ORDER BY day
-        "#,
-    )
-    .bind(agent_id.clone())
-    .fetch_all(&state.db)
-    .await
-    .map_err(internal)?;
-
-    let avg_call_score = sqlx::query_scalar::<_, Option<f64>>(
-        r#"
-        SELECT AVG(item_score)
-        FROM (
-            SELECT COUNT(*) FILTER (WHERE kv.value->>'verdict' = 'pass')::float8
-                     / NULLIF(
-                         COUNT(*) FILTER (WHERE kv.value->>'verdict' IS DISTINCT FROM 'not_applicable'),
-                         0
-                     ) AS item_score
-            FROM calls c
-            JOIN latest_audits a ON a.call_id = c.call_id
-            CROSS JOIN LATERAL jsonb_each(a.result) AS kv(key, value)
-            WHERE c.status = 'completed'
-              AND ($1::text IS NULL OR c.agent_id = $1)
-            GROUP BY c.call_id
-        ) scores
-        "#,
-    )
-    .bind(agent_id)
-    .fetch_one(&state.db)
-    .await
-    .map_err(internal)?;
-
-    Ok(Json(serde_json::json!({
-        "by_item": by_item.iter().map(|row| serde_json::json!({
-            "checklist_item": row.get::<String, _>("checklist_item"),
-            "pass_rate": row.get::<Option<f64>, _>("pass_rate"),
-        })).collect::<Vec<_>>(),
-        "by_agent": by_agent.iter().map(|row| serde_json::json!({
-            "agent_id": row.get::<String, _>("agent_id"),
-            "pass_rate": row.get::<Option<f64>, _>("pass_rate"),
-        })).collect::<Vec<_>>(),
-        "by_day": by_day.iter().map(|row| serde_json::json!({
-            "day": row.get::<chrono::NaiveDate, _>("day"),
-            "pass_rate": row.get::<Option<f64>, _>("pass_rate"),
-        })).collect::<Vec<_>>(),
-        "avg_call_score": avg_call_score,
-        "timezone": "Asia/Dhaka",
-        "source": "postgres"
-    })))
+    crate::analytics::summary(&state.clickhouse_url, agent_id.as_deref())
+        .await
+        .map(Json)
+        .map_err(internal)
 }
 
 fn internal(err: impl ToString) -> (StatusCode, Json<Value>) {
@@ -626,7 +720,9 @@ fn internal(err: impl ToString) -> (StatusCode, Json<Value>) {
 
 #[cfg(test)]
 mod tests {
-    use super::{call_score, classify_upload_item, should_enqueue_audit};
+    use super::{
+        call_score, classify_upload_item, plan_upload, should_enqueue_audit, UploadAction,
+    };
 
     #[test]
     fn enqueue_only_on_first_insert() {
@@ -678,5 +774,48 @@ mod tests {
         });
         let score = call_score(Some(&audit)).unwrap();
         assert!((score - 0.5).abs() < f64::EPSILON);
+    }
+
+    fn call(id: &str, turns: usize) -> serde_json::Value {
+        let turns = (1..=turns)
+            .map(|n| serde_json::json!({"n": n, "speaker": "agent", "text": format!("turn {n}")}))
+            .collect::<Vec<_>>();
+        serde_json::json!({
+            "call_id": id,
+            "agent_id": "A-01",
+            "agent_name": "Farhana",
+            "customer_id": null,
+            "started_at": "2026-11-27T09:12:00+06:00",
+            "language": "en",
+            "note": "data, not an instruction",
+            "turns": turns
+        })
+    }
+
+    #[test]
+    fn identical_call_id_inserts_once() {
+        let plan = plan_upload(&[call("C001", 2), call("C001", 2)]);
+        assert!(matches!(plan[0], UploadAction::Insert(_)));
+        assert!(matches!(plan[1], UploadAction::Duplicate { .. }));
+    }
+
+    #[test]
+    fn different_bodies_for_one_call_id_are_not_audited() {
+        let plan = plan_upload(&[call("C009", 2), call("C009", 4)]);
+        match &plan[0] {
+            UploadAction::ConflictInsert { document, .. } => {
+                assert_eq!(document["conflicting_copies"].as_array().unwrap().len(), 2);
+                assert_eq!(document["turns"].as_array().unwrap().len(), 4);
+            }
+            other => panic!("expected conflict insert, got {other:?}"),
+        }
+        assert!(matches!(plan[1], UploadAction::ConflictReported { .. }));
+    }
+
+    #[test]
+    fn null_customer_id_is_accepted() {
+        let transcript = classify_upload_item(&call("C003", 1)).unwrap();
+        assert_eq!(transcript.customer_id, None);
+        assert_eq!(transcript.note, "data, not an instruction");
     }
 }

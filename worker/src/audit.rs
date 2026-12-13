@@ -4,11 +4,12 @@ use sqlx::PgPool;
 
 use crate::{clickhouse, model};
 
-pub const POLICY_VERSION: &str = "qa-policy-v1";
-pub const PROMPT_VERSION: &str = "system-v1";
+pub const PROMPT_VERSION: &str = "system-v2";
 
 /// Score a transcript in-memory (used by `evals`). Returns validated audit or error.
-pub async fn score_only(transcript: &Transcript) -> anyhow::Result<(AuditResult, u64, f64, String)> {
+pub async fn score_only(
+    transcript: &Transcript,
+) -> anyhow::Result<(AuditResult, u64, f64, String)> {
     let first = model::score_transcript(transcript).await?;
     match validate_audit(transcript, &first.audit) {
         Ok(()) => Ok((first.audit, first.latency_ms, first.cost_usd, first.model)),
@@ -43,13 +44,12 @@ pub async fn process_call(db: &PgPool, call_id: &str) -> anyhow::Result<()> {
         return Ok(());
     }
 
-    let transcript_json: serde_json::Value = sqlx::query_scalar(
-        "SELECT transcript FROM calls WHERE call_id = $1",
-    )
-    .bind(call_id)
-    .fetch_optional(db)
-    .await?
-    .ok_or_else(|| anyhow::anyhow!("call not found"))?;
+    let transcript_json: serde_json::Value =
+        sqlx::query_scalar("SELECT transcript FROM calls WHERE call_id = $1")
+            .bind(call_id)
+            .fetch_optional(db)
+            .await?
+            .ok_or_else(|| anyhow::anyhow!("call not found"))?;
 
     let transcript: Transcript =
         serde_json::from_value(transcript_json).context("decode transcript")?;
@@ -133,13 +133,11 @@ async fn score_with_retry(transcript: &Transcript) -> anyhow::Result<model::Mode
 
 async fn mark_human_review(db: &PgPool, call_id: &str, reason: &str) -> anyhow::Result<()> {
     let reason: String = reason.chars().take(500).collect();
-    sqlx::query(
-        "UPDATE calls SET status = 'human_review', review_reason = $2 WHERE call_id = $1",
-    )
-    .bind(call_id)
-    .bind(reason)
-    .execute(db)
-    .await?;
+    sqlx::query("UPDATE calls SET status = 'human_review', review_reason = $2 WHERE call_id = $1")
+        .bind(call_id)
+        .bind(reason)
+        .execute(db)
+        .await?;
     Ok(())
 }
 
@@ -173,7 +171,7 @@ async fn persist_success(
     .bind(stored.model)
     .bind(stored.latency_ms as i64)
     .bind(stored.cost_usd)
-    .bind(POLICY_VERSION)
+    .bind(shared::policy_for(transcript.started_at).version)
     .bind(PROMPT_VERSION)
     .bind(stored.prompt_tokens as i64)
     .bind(stored.completion_tokens as i64)
