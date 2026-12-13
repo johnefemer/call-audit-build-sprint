@@ -116,11 +116,14 @@ cd web && npm install && npm run dev
 
 ## Known Gaps
 
-- Live HTTPS deploy is still waiting on hostnames and Actions secrets. The workflow does not deploy while those secrets are absent.
-- A peak-hour run and the two-hour outage backlog are not measured on the VM. The eval command does not print a token total.
-- ClickHouse is now the dashboard source. A call audited before this change has facts only after the worker writes them again.
-- Set B and Set C are not implemented.
-- Question box and audio upload are not in this delivery.
+These are the items still open after the review fixes. They are not defects in the six points that were implemented.
+
+1. Live HTTPS deploy is waiting on a hostname, VM SSH access, and Cloudflare secrets. The workflow does not deploy while those secrets are absent. No hostname was invented.
+2. A peak-hour run and the two-hour outage backlog are not measured on a VM. The worker already waits and writes one audit; that wait has not been timed on a server.
+3. The eval command does not print a token total. The last model run was 32/32 on `gpt-4o-mini` at about `$0.000272` per call. The weakest item is `data_handling` at 0.844. Those labels were not changed to chase the model.
+4. Set B and Set C are on the branch and are not implemented.
+5. The question box and audio upload are not in this delivery.
+6. A call audited before the ClickHouse fact write appears on the dashboard only after the worker writes that fact again. The local dashboard currently has rates.
 
 ## Decisions I Would Revisit
 
