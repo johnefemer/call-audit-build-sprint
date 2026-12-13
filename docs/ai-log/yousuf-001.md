@@ -30,6 +30,7 @@ Branch code: `yousuf-001`
 | Dec 14 | Model outage | ADR 0006: timeout and a two-hour wait without a second audit | Client timeout, pending backoff, prefetch of two, stale processing reclaim | Rejected three in-process retries and rejected nack-without-requeue. A 503 does not store an audit. A later 200 stores one. A call that already has an audit is not claimed. |
 | Dec 14 | Untrusted transcript | ADR 0007: injection, redaction, and the 8,000 token cap | Override detection, all-pass held for review, card/PIN/national-id removal, length check before the model call | Rejected truncating to 20 turns and rejected a default pass. A call the length of `C020` is still scored. The original transcript stays in Postgres. |
 | Dec 14 | Eval set | Replace the repeated labelled calls | 32 unique transcripts, both policy versions, injection gold from the dialogue, diversity test | Rejected copying `data/labels.json` and rejected keeping greeting, commitment, and data-handling as pass-only. Measured 32/32 on `gpt-4o-mini` at `$0.000272` per call. |
+| Dec 14 | Production Compose | ADR 0008: close data stores and refuse example secrets | nginx TLS only on the production file, localhost binds in the dev file, empty login, deploy skipped without Actions secrets | Rejected publishing Postgres, ClickHouse, and RabbitMQ. Rejected a default password in the production file. Did not invent a hostname or commit a certificate. |
 
 ## Wrong or Unsafe Output
 

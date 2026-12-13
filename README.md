@@ -36,12 +36,13 @@ Solo delivery on personal branch `yousuf-001` (hiring contact confirmed; no team
 
 ```bash
 cp .env.example .env   # set MODEL_API_KEY and secrets locally; never commit .env
-docker compose -f infra/docker-compose.yml up --build
+docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml up --build
 ```
 
-- API (via nginx): `http://localhost:8080` — health at `/health`, metrics at `/metrics`
+- API (via nginx): `http://127.0.0.1:8080` — health at `/health`, metrics at `/metrics`
 - Web (dev): `cd web && npm install && npm run dev`
-- Seeded logins (local only): see `.env.example` (`supervisor` / `agent`)
+- Seeded logins (local only): see `.env.example` (`supervisor` / `agent`). The login form starts empty.
+- Production Compose (`infra/docker-compose.yml` alone) publishes nginx on 80 and 443, keeps Postgres, ClickHouse, and RabbitMQ off the host, and refuses the example JWT and seed passwords.
 
 ```bash
 cargo test

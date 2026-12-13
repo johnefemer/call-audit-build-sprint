@@ -35,7 +35,7 @@ api/ worker/ shared/ web/ infra/ evals/ docs/
 
 ```bash
 cp .env.example .env   # fill locally; never commit .env
-docker compose -f infra/docker-compose.yml up --build
+docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml up --build
 ```
 
 Web: `web/` via Vite. API health: `/health`. Ops metrics: `/metrics`.

@@ -1,0 +1,51 @@
+# Local override. Data stores bind to localhost so `cargo run` can reach them.
+# nginx serves plain HTTP on 127.0.0.1:8080. The production file is unchanged.
+
+services:
+  postgres:
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-callaudit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-callaudit}
+      POSTGRES_DB: ${POSTGRES_DB:-callaudit}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-callaudit} -d ${POSTGRES_DB:-callaudit}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "127.0.0.1:5433:5432"
+
+  clickhouse:
+    environment:
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-clickhouse}
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+
+  rabbitmq:
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+
+  api:
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgres://${POSTGRES_USER:-callaudit}:${POSTGRES_PASSWORD:-callaudit}@postgres:5432/${POSTGRES_DB:-callaudit}
+      AMQP_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/%2f
+      CLICKHOUSE_URL: http://${CLICKHOUSE_USER:-default}:${CLICKHOUSE_PASSWORD:-clickhouse}@clickhouse:8123
+
+  worker:
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-callaudit}:${POSTGRES_PASSWORD:-callaudit}@postgres:5432/${POSTGRES_DB:-callaudit}
+      AMQP_URL: amqp://${RABBITMQ_USER:-guest}:${RABBITMQ_PASSWORD:-guest}@rabbitmq:5672/%2f
+      CLICKHOUSE_URL: http://${CLICKHOUSE_USER:-default}:${CLICKHOUSE_PASSWORD:-clickhouse}@clickhouse:8123
+
+  nginx:
+    environment:
+      NGINX_TLS: "0"
+    ports: !override
+      - "127.0.0.1:8080:80"

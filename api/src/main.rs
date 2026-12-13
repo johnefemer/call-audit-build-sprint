@@ -1,5 +1,6 @@
 mod analytics;
 mod auth;
+mod boot;
 mod db;
 mod routes;
 
@@ -33,6 +34,7 @@ async fn main() -> anyhow::Result<()> {
         .init();
 
     dotenvy_load();
+    boot::enforce_production_config()?;
 
     let database_url = std::env::var("DATABASE_URL").context("DATABASE_URL required")?;
     let amqp_url = std::env::var("AMQP_URL").context("AMQP_URL required")?;

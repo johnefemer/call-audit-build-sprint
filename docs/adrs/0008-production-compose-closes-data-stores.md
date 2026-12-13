@@ -28,4 +28,4 @@ nginx serves TLS. Certificate files are mounted at runtime and are not committed
 
 - A laptop that runs the API on the host needs the dev override.
 - A production boot with the example secrets fails closed.
-- This decision is not in Compose or the web app yet.
+- Implemented. The production Compose file publishes nginx on 80 and 443 only. The dev file binds the data stores to 127.0.0.1 and serves HTTP on 127.0.0.1:8080. The API refuses the example JWT and the example seed passwords when `APP_ENV=production`. The login form starts empty. Certificate files are mounted and not committed. The deploy workflow does not deploy when the Actions secrets are absent.

@@ -77,15 +77,17 @@ From the repo root:
 
 ```bash
 cp .env.example .env          # set MODEL_API_KEY at minimum
-docker compose -f infra/docker-compose.yml up --build
+docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml up --build
 ```
+
+The dev file binds Postgres, ClickHouse, and RabbitMQ to `127.0.0.1` and serves HTTP on `127.0.0.1:8080`. The production file is not used alone on a laptop.
 
 Detached:
 
 ```bash
-docker compose -f infra/docker-compose.yml up --build -d
-docker compose -f infra/docker-compose.yml ps
-curl -sS http://localhost:8080/health
+docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml up --build -d
+docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml ps
+curl -sS http://127.0.0.1:8080/health
 ```
 
 Expect healthy `api`, `worker`, `postgres`, `rabbitmq`, `clickhouse`, `nginx`. `/health` → HTTP 200.
@@ -93,13 +95,13 @@ Expect healthy `api`, `worker`, `postgres`, `rabbitmq`, `clickhouse`, `nginx`. `
 Logs:
 
 ```bash
-docker compose -f infra/docker-compose.yml logs -f api worker
+docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml logs -f api worker
 ```
 
 Stop:
 
 ```bash
-docker compose -f infra/docker-compose.yml down
+docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml down
 ```
 
 ### A.4 Web (Vite)
@@ -119,7 +121,7 @@ Open the URL Vite prints (usually `http://localhost:5173`). Log in with seeded u
 If you prefer `cargo run` while deps stay in Compose, start only infra services and point `.env` at published ports (as in `.env.example`: Postgres `5433`, RabbitMQ `5672`, ClickHouse `8123`):
 
 ```bash
-docker compose -f infra/docker-compose.yml up -d postgres rabbitmq clickhouse
+docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml up -d postgres rabbitmq clickhouse
 cargo run -p api
 cargo run -p worker   # second terminal
 ```
@@ -170,10 +172,10 @@ Browser
 |---|---|
 | API, worker, Postgres, RabbitMQ, ClickHouse, nginx | One Linux VM via Docker Compose |
 | Web UI | Cloudflare Pages |
-| TLS | Cloudflare (orange-cloud). Origin can stay HTTP. |
+| TLS | Cloudflare Full (strict), and nginx TLS on the VM. Port 80 redirects to HTTPS. |
 | Deploy automation | GitHub Actions → SSH/Compose on the VM + Pages publish |
 
-Compose maps nginx as **`8080:80`** by default. On the live VM, either change to `"80:80"` or forward host `:80` → `127.0.0.1:8080` so Cloudflare can reach the origin. Match whatever ports the hiring contact already opened.
+The production Compose file publishes nginx on 80 and 443 only. Postgres, ClickHouse, RabbitMQ, and the API are not published. Certificate files are mounted from `TLS_CERT_DIR` (`fullchain.pem` and `privkey.pem`) and are not committed.
 
 ### B.2 Access you receive privately (not in git)
 
@@ -213,22 +215,22 @@ Prefer something like `/opt/call-audit` and a non-root user in the `docker` grou
 ```bash
 cp .env.example .env
 chmod 600 .env
-# set JWT_SECRET, MODEL_API_KEY, stronger seed passwords — never commit
+# Replace JWT_SECRET, SEED_SUPERVISOR_PASSWORD, and SEED_AGENT_PASSWORD.
+# Set POSTGRES_PASSWORD, RABBITMQ_PASSWORD, and CLICKHOUSE_PASSWORD.
+# Put fullchain.pem and privkey.pem in the directory named by TLS_CERT_DIR.
+# Never commit .env or the certificate files.
 ```
 
-Compose overrides `DATABASE_URL`, `AMQP_URL`, and `CLICKHOUSE_URL` to Docker DNS names. Do not point containers at `localhost` for sibling services.
+The production Compose file sets `APP_ENV=production`. The API then exits if `JWT_SECRET` is missing or still `change-me-in-real-deploy`, or if a seed password is missing or still `supervisor` or `agent`.
 
-Optional hardening:
-
-- Change default DB/queue passwords in Compose + recreate volumes
-- Do not publish Postgres/RabbitMQ/ClickHouse on the public interface (drop host `ports:` or bind `127.0.0.1`)
+Compose sets `DATABASE_URL`, `AMQP_URL`, and `CLICKHOUSE_URL` to Docker DNS names. Do not point containers at `localhost` for sibling services. The production file has no default passwords.
 
 ### B.5 First bring-up on the VM
 
 ```bash
-docker compose -f infra/docker-compose.yml up --build -d
-docker compose -f infra/docker-compose.yml ps
-curl -sS http://127.0.0.1:8080/health
+docker compose --env-file .env -f infra/docker-compose.yml up --build -d
+docker compose --env-file .env -f infra/docker-compose.yml ps
+curl -fsS https://127.0.0.1/health
 ```
 
 Update after a push:
@@ -236,21 +238,21 @@ Update after a push:
 ```bash
 cd /path/to/call-audit-build-sprint
 git pull
-docker compose -f infra/docker-compose.yml up --build -d
+docker compose --env-file .env -f infra/docker-compose.yml up --build -d
 ```
 
 Logs:
 
 ```bash
-docker compose -f infra/docker-compose.yml logs -f api worker nginx
+docker compose --env-file .env -f infra/docker-compose.yml logs -f api worker nginx
 ```
 
 ### B.6 Cloudflare: API hostname → VM
 
 1. DNS **A**/**AAAA** for `<API_HOSTNAME>` → VM public IP
 2. Proxied (orange cloud) so TLS terminates at Cloudflare
-3. SSL mode: **Flexible** for HTTP origin; **Full** if the VM also has TLS
-4. Firewall allows Cloudflare → nginx port (80 or 8080)
+3. SSL mode: **Full (strict)**. Origin nginx presents the mounted certificate. Port 80 redirects to HTTPS.
+4. Firewall allows Cloudflare to origin ports 80 and 443. Data-store ports stay closed.
 
 ```bash
 curl -sS https://<API_HOSTNAME>/health
@@ -297,10 +299,7 @@ Workflow already:
 - Builds web with `vars.VITE_API_BASE_URL`
 - Builds API/worker images on push to `yousuf-001` / `integration` and `workflow_dispatch`
 
-Still stubbed until access exists:
-
-1. Pages publish (wrangler + Cloudflare secrets)
-2. VM deploy over SSH (`VM_HOST`, `VM_USER`, `VM_SSH_KEY`) → `git pull` + `compose up --build -d`, or registry pull
+The deploy job reads `VM_HOST`, `VM_USER`, `VM_SSH_KEY`, `CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_ACCOUNT_ID`. If any of those secrets is absent, the job does not deploy. It does not write secrets into the repository. Pages publish and the SSH session stay unwired until those secrets exist.
 
 | Kind | Name | Used for |
 |---|---|---|
@@ -325,7 +324,7 @@ Ops after go-live: [runbook](runbook.md).
 
 ### B.10 Rollback (live)
 
-- **Compose:** previous git SHA or image tags, then `compose up --build -d`
+- **Compose:** previous git SHA or image tags, then the production compose command above
 - **Pages:** previous deployment → Rollback
 - **Bad secret:** rotate with hiring contact; update VM `.env` / Actions; restart `api`/`worker`
 
@@ -351,9 +350,9 @@ Per [SUBMISSION.md](SUBMISSION.md): live web URL + two test logins. Never commit
 
 | Concern | Localhost | Live testing |
 |---|---|---|
-| Compose | Laptop: `docker compose -f infra/docker-compose.yml up --build` | Same command on the VM |
-| API URL | `http://localhost:8080` | `https://<API_HOSTNAME>` |
+| Compose | Laptop: production file plus `infra/docker-compose.dev.yml` | Production file only |
+| API URL | `http://127.0.0.1:8080` | `https://<API_HOSTNAME>` |
 | Web | `cd web && npm run dev` | Cloudflare Pages |
 | Secrets | Root `.env` (gitignored) | VM `.env` + Actions secrets |
-| TLS | None | Cloudflare proxy |
-| Seed passwords | `.env.example` defaults OK | Stronger passwords for shared demo |
+| TLS | HTTP on localhost only | nginx TLS and Cloudflare Full (strict) |
+| Seed passwords | `.env.example` values, login form empty | API refuses `supervisor` and `agent` |

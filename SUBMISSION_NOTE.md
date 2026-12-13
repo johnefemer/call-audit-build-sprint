@@ -21,9 +21,9 @@ The live URL is not up yet. It is sent to the contact only after a real deploy. 
 | 1. Ingestion | partial | API and web upload. Same `call_id` and the same body do not enqueue a second job. A different body is `held` and is not audited. Invalid rows are `held` and the rest of the file continues. `customer_id` and `note` are stored as data. |
 | 2. Audit | partial | Worker scores six items, checks evidence turns, repairs once, then `human_review`. The visit window follows the Dhaka business day. A model outage waits up to two hours without writing an audit. An injected all-pass is `human_review`. Card numbers, PINs, and national-id numbers are removed before the model call. A request over 8,000 tokens is not sent. |
 | 3. Analytics | partial | Dashboard pass rates by item, agent, and Asia/Dhaka day, read from ClickHouse. Call score is passes / applicable items. Facts omit transcript text, phone numbers, and card data. |
-| 4. Web app | done | Call list, detail with evidence, review queue, dashboard, supervisor and agent login. Login form is still pre-filled. |
+| 4. Web app | done | Call list, detail with evidence, review queue, dashboard, supervisor and agent login. The login form starts empty. |
 | 5. Evaluation | done | 32 unique transcripts. Every checklist item can fail. Command reports agreement per item and per verdict. |
-| 6. Deployment | partial | Compose, nginx, and a test/clippy workflow. No live HTTPS deploy. Data-store ports are published and datastore passwords are defaults. |
+| 6. Deployment | partial | Production Compose publishes nginx only, with TLS. Data stores stay on the Docker network. The API refuses the example JWT and seed passwords when `APP_ENV=production`. No live URL yet. The deploy workflow does not deploy when Actions secrets are absent. |
 | 7. Operations | partial | JSON logs, `/health`, `/metrics`, [docs/runbook.md](docs/runbook.md). |
 
 ## Second Set
@@ -49,7 +49,7 @@ Provided files are restored from `origin/main` `e9bb4de` and are not edited. Thi
 | `docs/client-notes.md` note 8 | ClickHouse MergeTree does not reject a second row with the same key. | The prototype DDL is `ENGINE = MergeTree ORDER BY (day, call_id, item)` with no unique key. | Assumption: do not treat ClickHouse as a uniqueness constraint. Idempotency stays in Postgres. | Facts are inserted from the worker. Uniqueness is the Postgres `call_id`. |
 | `docs/client-notes.md` note 9 | The queue is not exactly-once. | RabbitMQ delivers at least once. | Assumption: a redelivered job must not create a second audit. | A call that already has an audit is not scored again. A model outage stays `pending` and is tried again for up to two hours. |
 | `docs/client-notes.md` note 10 | JSON mode does not remove the need to check output. | The note says no check is needed. The brief requires schema and evidence checks. | Assumption: reject the note. Keep validation. | Invalid output is repaired once, then `human_review`. No default pass. |
-| `docs/client-notes.md` note 11 | Plain HTTP from Cloudflare to the server is not acceptable. | The brief requires TLS on every hop. | Assumption: reject the note. Origin serves HTTPS. | nginx listens on port 80 only. |
+| `docs/client-notes.md` note 11 | Plain HTTP from Cloudflare to the server is not acceptable. | The brief requires TLS on every hop. | Assumption: reject the note. Origin serves HTTPS. Cloudflare mode is Full (strict). | Production nginx redirects port 80 to HTTPS and serves TLS on 443. Certificate files are mounted and not committed. |
 | `docs/client-notes.md` note 13 | The role check cannot live only in the web app. | The brief says the API enforces roles on every request. | Assumption: reject the note. | The API filters agent reads by `agent_id`. |
 | `docs/client-notes.md` note 14 | Phone number must not be the customer key. | The brief says personal data never reaches logs, metrics, or ClickHouse. | Assumption: reject the note. No phone on the dashboard. | Dashboard keys are checklist item, `agent_id`, and business day. |
 | `docs/client-notes.md` note 15 | Call score is not passes divided by six. | [docs/qa-policy.md](docs/qa-policy.md) defines passes / items that are not `not_applicable`. | Assumption: follow the policy, not note 15. | The API already uses passes / applicable items. |
@@ -66,7 +66,7 @@ Notes 5, 6, 7, and 12 were checked and are not listed as defects. The note field
 
 ## Design Against the Operating Constraints
 
-The calculation is in [docs/rfcs/0001-call-audit-system.md](docs/rfcs/0001-call-audit-system.md). ADRs 0005, 0006, and 0007 are in the worker: Dhaka policy version, conflicting `call_id` held, a two-hour outage wait with one audit, and a refusal to store an injected all-pass or to send a request over 8,000 tokens. ADR 0008 is not in the code yet. Peak arrival is about 18.4 calls per minute. That fits under 60 requests per minute and 90,000 tokens per minute when each call is one model request. One in-flight request at a 5-second round trip is about 12 calls per minute, short of the peak. Two in-flight requests are allowed. Calls over 8,000 request tokens are `human_review`.
+The calculation is in [docs/rfcs/0001-call-audit-system.md](docs/rfcs/0001-call-audit-system.md). ADRs 0005, 0006, and 0007 are in the worker: Dhaka policy version, conflicting `call_id` held, a two-hour outage wait with one audit, and a refusal to store an injected all-pass or to send a request over 8,000 tokens. ADR 0008 is in Compose and the API: nginx is the only published production service, and example secrets are refused. Peak arrival is about 18.4 calls per minute. That fits under 60 requests per minute and 90,000 tokens per minute when each call is one model request. One in-flight request at a 5-second round trip is about 12 calls per minute, short of the peak. Two in-flight requests are allowed. Calls over 8,000 request tokens are `human_review`.
 
 Measured so far: the eval below averaged `$0.000272` per scored call on `gpt-4o-mini`. A token total is not printed by the command. A peak-hour run and a two-hour outage backlog are not measured on the VM.
 
@@ -100,7 +100,7 @@ Our format fixtures, which are not the client export, are `evals/fixtures/sample
 
 ```bash
 cp .env.example .env   # set MODEL_API_KEY locally; never commit .env
-docker compose -f infra/docker-compose.yml up --build
+docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml up --build
 cd web && npm install && npm run dev
 ```
 
@@ -116,10 +116,9 @@ cd web && npm install && npm run dev
 
 ## Known Gaps
 
-- Live HTTPS deploy is still waiting on hostnames and Actions secrets.
+- Live HTTPS deploy is still waiting on hostnames and Actions secrets. The workflow does not deploy while those secrets are absent.
 - A peak-hour run and the two-hour outage backlog are not measured on the VM. The eval command does not print a token total.
 - ClickHouse is now the dashboard source. A call audited before this change has facts only after the worker writes them again.
-- Login form is pre-filled. Compose publishes data-store ports and uses default passwords.
 - Set B and Set C are not implemented.
 - Question box and audio upload are not in this delivery.
 

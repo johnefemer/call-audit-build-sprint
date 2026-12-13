@@ -49,7 +49,7 @@ export function LoginPage({
                 autoComplete="username"
                 value={username}
                 onChange={(e) => onUsernameChange(e.target.value)}
-                placeholder="supervisor"
+                placeholder="Username"
               />
             </label>
             <label>
