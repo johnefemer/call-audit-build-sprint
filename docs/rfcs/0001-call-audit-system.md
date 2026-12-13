@@ -66,7 +66,7 @@ JWT bearer tokens. Roles: `supervisor` | `agent`. Agent queries filtered by `age
 
 ## Evaluation Plan
 
-- Build ≥30 labelled calls under `evals/labelled/` (synthetic, policy-driven, including pass/fail/N/A cases). Start from `data/sample-calls.json` patterns.
+- Build ≥30 labelled calls under `evals/labelled/` (synthetic, policy-driven, including pass/fail/N/A cases). Start from `evals/fixtures/sample-calls.json` patterns.
 - Command: `cargo run -p evals` (or script) runs the same scoring path and prints agreement per checklist item vs gold `labels.verdict`.
 - README records agreement, model id, and measured cost per call.
 

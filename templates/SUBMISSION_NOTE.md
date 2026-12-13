@@ -1,39 +1,63 @@
 # Submission Note
 
-Copy this file to the root of your personal branch as `SUBMISSION_NOTE.md` and fill it in. Use branch codes, not names.
+Copy this file to the root of your repository as `SUBMISSION_NOTE.md` and fill it in.
 
-## Branch Code
+## Repository
 
-`engineer-a` or `engineer-b`
+The link to your private repository and the full hash of your final commit.
 
-## Ownership
+## Role and Scope Level
 
-| Part | Owned by me | Reviewed by me |
+- Role: for example backend, AI, full stack, computer vision or DevOps engineer
+- Set A level: Core, Standard or Full, as defined in the brief
+- Second set: B or C
+- Language for the API and worker: Rust, Go or Python, and the ADR that records why
+- Where you went deepest, and why
+
+## What Runs
+
+The live URL is sent to the contact. List the parts of the brief that run on it, and the parts that do not.
+
+| Part | State: done, partial or not started | Notes |
 |---|---|---|
-| API service | | |
-| Audit worker | | |
-| Web app | | |
-| Analytics and dashboard | | |
-| Evaluation set and command | | |
-| Deployment and pipeline | | |
-| Logs, metrics and runbook | | |
+| 1. Ingestion | | |
+| 2. Audit | | |
+| 3. Analytics | | |
+| 4. Web app | | |
+| 5. Evaluation | | |
+| 6. Deployment | | |
+| 7. Operations | | |
 
-## Pull Requests
+## Second Set
 
-- Authored: list the pull request numbers.
-- Reviewed: list the pull request numbers.
+Which set, the parts that run and the parts that do not, and the key figures:
 
-## Work Not Merged
+- Set B: false match rate, false non-match rate, threshold and how it was set, spoof test results, verification latency
+- Set C: server size and monthly cost, load test figures, fault drill results with recovery times
 
-List anything on this branch that is not on `integration`, with the reason.
+| Part | State: done, partial or not started | Notes |
+|---|---|---|
+| | | |
 
-## Run Instructions
+## Issues Found in the Provided Material
 
-The commands to build, run and test the system from this branch.
+One row per issue in the documents, the data, the labels, the prototypes or the draft, for Set A and your second set.
+
+| Where | Issue | Evidence | How it was settled: question to the contact, or assumption | How the system handles it |
+|---|---|---|---|---|
+| | | | | |
+
+## Design Against the Operating Constraints
+
+The calculation from your RFC and the figures you measured: requests and tokens per call, peak load against the model limits, long calls, outage backlog, memory.
 
 ## Evaluation Result
 
-Agreement per checklist item, the model used and the cost per call, as measured from this branch.
+Agreement per checklist item and per verdict, the size and make-up of the labelled set, the model used, tokens and cost per call.
+
+## Run Instructions
+
+The commands to build, run and test the system from this repository.
 
 ## AI Tools
 

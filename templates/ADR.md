@@ -1,9 +1,9 @@
 # ADR 0001: Title
 
-Copy this file to `docs/adrs/0001-title.md` on `integration`. One file per decision. Half a page is enough.
+Copy this file to `docs/adrs/0001-title.md`. One file per decision. Half a page is enough.
 
 - Status: proposed, accepted or superseded
-- Deciders: branch codes
+- Author: GitHub account
 - Date:
 
 ## Context

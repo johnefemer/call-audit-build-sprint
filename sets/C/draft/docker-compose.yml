@@ -1,0 +1,28 @@
+services:
+  model:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - models:/root/.ollama
+    restart: "no"
+    # 3B parameters in FP16, about 3 GB
+    mem_limit: 3g
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      retries: 3
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./alerts.yml:/etc/prometheus/alerts.yml
+
+  node-exporter:
+    image: prom/node-exporter:latest
+
+volumes:
+  models: {}

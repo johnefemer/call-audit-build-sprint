@@ -135,7 +135,7 @@ Manual:
 
 1. `GET http://localhost:8080/health` → 200
 2. Login supervisor + agent in the web app
-3. Upload a call from `data/sample-calls.json` once
+3. Upload a call from `evals/fixtures/sample-calls.json` once
 4. Upload the same `call_id` again → no second audit job
 5. Agent sees only own `agent_id`; supervisor sees all
 

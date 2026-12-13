@@ -23,11 +23,14 @@ Solo delivery on personal branch `yousuf-001` (hiring contact confirmed; no team
 
 | Path | Purpose |
 |---|---|
-| [docs/BRIEF.md](docs/BRIEF.md) | Scope, fixed stack, deliverables |
-| [docs/SUBMISSION.md](docs/SUBMISSION.md) | Branches, PRs, freeze rules |
-| [docs/qa-policy.md](docs/qa-policy.md) | Checklist, service policy, transcript format |
-| [data/sample-calls.json](data/sample-calls.json) | Format examples including new-connection calls (not the eval set) |
-| [data/review-queue.json](data/review-queue.json) | Invalid transcripts that ingest holds for the Review screen |
+| [docs/BRIEF.md](docs/BRIEF.md) | Scope, stack, operating constraints, scope levels |
+| [docs/SUBMISSION.md](docs/SUBMISSION.md) | Private copy, secrets, freeze, checklist |
+| [docs/qa-policy.md](docs/qa-policy.md) | Checklist, policy versions, call score, transcript format |
+| [docs/client-notes.md](docs/client-notes.md) | Client IT notes, unverified |
+| [data/](data/) | Client call export and labels for six calls, unverified |
+| [prototype/](prototype/) | Client audit script, unverified and not ported |
+| [evals/fixtures/sample-calls.json](evals/fixtures/sample-calls.json) | Our format examples (not the client export, not the eval set) |
+| [evals/fixtures/review-queue.json](evals/fixtures/review-queue.json) | Our invalid transcripts for the Review screen |
 
 ## Local run
 
@@ -68,13 +71,13 @@ Measured run: **29/30** calls scored (`E025` failed on a transient model HTTP er
 
 - Live VM / Cloudflare Pages / Actions secret wiring still depends on provided access. Compose, nginx, and a test+clippy workflow are in-repo; the SSH/Pages deploy steps are not connected.
 - Dashboard reads Postgres `latest_audits` (business days in Asia/Dhaka). The worker also writes ClickHouse facts; the API does not query ClickHouse yet.
-- Call score is passes / applicable items. `docs/qa-policy.md` does not define a numeric score.
+- Call score is passes / applicable items, which matches the restored policy. Client note 15 (passes / six) is not used.
 - A long model outage retries three times in the worker, then marks the call `failed` without requeue. Uploads still succeed. A two-hour wait-without-second-audit path is not implemented.
 - One worker is below the peak-hour design rate in the RFC (about 18 calls/minute). No VM load test yet.
 - Per-verdict agreement is implemented in `evals` and still needs a fresh measured run in this README.
 - Eval agreement is weaker on `identity_check` / `issue_restated`.
 - Optionals deferred: Bangla/mixed UX, audit Q&A box, audio/STT.
-- Set B / Set C are not in this delivery. Hiring contact confirmed personal-branch Set A work without an `integration` branch.
+- `sets/B/` and `sets/C/` are on the branch from current `main` and are not implemented. Issues in the client material are listed in [SUBMISSION_NOTE.md](SUBMISSION_NOTE.md).
 
 ## Branches
 

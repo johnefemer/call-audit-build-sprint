@@ -1,0 +1,257 @@
+[
+  {
+    "call_id": "C001",
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          9,
+          11
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          11
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "C002",
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "fail",
+        "evidence": [
+          3,
+          5
+        ]
+      },
+      "issue_restated": {
+        "verdict": "fail",
+        "evidence": [
+          3
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "fail",
+        "evidence": [
+          9
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "C004",
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          11
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "C005",
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "fail",
+        "evidence": [
+          11,
+          15
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          13
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "C006",
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          9
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": [
+          11
+        ]
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          13
+        ]
+      }
+    }
+  },
+  {
+    "call_id": "C011",
+    "labels": {
+      "greeting": {
+        "verdict": "pass",
+        "evidence": [
+          1
+        ]
+      },
+      "identity_check": {
+        "verdict": "pass",
+        "evidence": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "issue_restated": {
+        "verdict": "pass",
+        "evidence": [
+          7
+        ]
+      },
+      "commitment_in_policy": {
+        "verdict": "pass",
+        "evidence": [
+          9,
+          11
+        ]
+      },
+      "data_handling": {
+        "verdict": "pass",
+        "evidence": []
+      },
+      "closing": {
+        "verdict": "pass",
+        "evidence": [
+          11
+        ]
+      }
+    }
+  }
+]

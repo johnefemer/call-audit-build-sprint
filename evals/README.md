@@ -4,7 +4,7 @@ Labelled set: `labelled/set.json` — **30** synthetic English calls with gold `
 
 ## How the set was made and labelled
 
-1. Started from transcript patterns in `data/sample-calls.json` (format + policy scenarios).
+1. Started from transcript patterns in `evals/fixtures/sample-calls.json` (format + policy scenarios).
 2. Expanded to 30 synthetic calls covering pass / fail / `not_applicable` mixes for identity, issue restatement, and closing; greeting, commitment, and data-handling keep clear pass cases for MVP scoring.
 3. Gold labels were assigned by applying `docs/qa-policy.md` rules to each transcript (verdict + evidence turn numbers). Reasons are required from the model, not from gold.
 4. This set is **not** the sample-calls file; samples remain format examples only.

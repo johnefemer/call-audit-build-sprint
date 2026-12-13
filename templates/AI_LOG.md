@@ -1,6 +1,6 @@
 # AI Log
 
-Copy this file to `docs/ai-log/<branch-code>.md` and keep it current during the build. Short entries are enough. Do not paste credentials or private data into the log.
+Copy this file to `docs/ai-log.md` and keep it current during the build. Short entries are enough. Do not paste credentials or personal data into the log.
 
 ## Tools
 
