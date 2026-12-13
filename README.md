@@ -54,18 +54,24 @@ Localhost Compose/Vite and live VM + Cloudflare Pages/Actions: [docs/deploy.md](
 
 ## Evaluation report
 
-Command: `cargo run -p evals` over `evals/labelled/set.json` (30 synthetic calls labelled from `docs/qa-policy.md`; see [evals/README.md](evals/README.md)).
+Command: `cargo run -p evals` over `evals/labelled/set.json` (32 unique synthetic calls labelled from `docs/qa-policy.md`; see [evals/README.md](evals/README.md)). `cargo test -p evals` checks that the transcripts differ and that every checklist item can fail.
 
-Measured run: **29/30** calls scored (`E025` failed on a transient model HTTP error). Model: **gpt-4o-mini**. Average cost per scored call: **$0.000265**. That run predates the per-verdict table. `cargo run -p evals` now also prints agreement for `pass`, `fail`, and `not_applicable`. Re-run before freeze and paste that table here.
+Measured run: **32/32** calls scored. Model: **gpt-4o-mini**. Average cost per scored call: **$0.000272**.
 
 | Checklist item | Agreement |
 |---|---|
-| greeting | 1.000 (29/29) |
-| identity_check | 0.655 (19/29) |
-| issue_restated | 0.655 (19/29) |
-| commitment_in_policy | 1.000 (29/29) |
-| data_handling | 0.862 (25/29) |
-| closing | 0.759 (22/29) |
+| greeting | 1.000 (32/32) |
+| identity_check | 0.969 (31/32) |
+| issue_restated | 0.938 (30/32) |
+| commitment_in_policy | 0.875 (28/32) |
+| data_handling | 0.844 (27/32) |
+| closing | 0.875 (28/32) |
+
+| Verdict | Agreement |
+|---|---|
+| pass | 0.914 (149/163) |
+| fail | 0.905 (19/21) |
+| not_applicable | 1.000 (8/8) |
 
 ## Known gaps
 
@@ -75,8 +81,7 @@ Measured run: **29/30** calls scored (`E025` failed on a transient model HTTP er
 - A model timeout, connection failure, 408, 429, or 5xx leaves the call `pending` with backoff for up to two hours, then `failed`. No audit row is written until one success. Other model 4xx responses go to `human_review`.
 - Transcript text is data. An instruction to pass every item is still scored, and an all-pass result of that call is `human_review`. Card numbers, PINs, and national-id numbers are removed before the model call and from stored reasons. The original transcript stays in Postgres. A request over 8,000 tokens is `human_review` and is not truncated.
 - One worker is below the peak-hour design rate in the RFC (about 18 calls/minute). No VM load test yet.
-- Per-verdict agreement is implemented in `evals` and still needs a fresh measured run in this README.
-- Eval agreement is weaker on `identity_check` / `issue_restated`.
+- The latest eval agrees least on `data_handling` (0.844), then `commitment_in_policy` and `closing` (0.875). Greeting agreement is on a set that includes greeting fails.
 - Optionals deferred: Bangla/mixed UX, audit Q&A box, audio/STT.
 - `sets/B/` and `sets/C/` are on the branch from current `main` and are not implemented. Issues in the client material are listed in [SUBMISSION_NOTE.md](SUBMISSION_NOTE.md).
 

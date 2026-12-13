@@ -22,7 +22,7 @@ The live URL is not up yet. It is sent to the contact only after a real deploy. 
 | 2. Audit | partial | Worker scores six items, checks evidence turns, repairs once, then `human_review`. The visit window follows the Dhaka business day. A model outage waits up to two hours without writing an audit. An injected all-pass is `human_review`. Card numbers, PINs, and national-id numbers are removed before the model call. A request over 8,000 tokens is not sent. |
 | 3. Analytics | partial | Dashboard pass rates by item, agent, and Asia/Dhaka day, read from ClickHouse. Call score is passes / applicable items. Facts omit transcript text, phone numbers, and card data. |
 | 4. Web app | done | Call list, detail with evidence, review queue, dashboard, supervisor and agent login. Login form is still pre-filled. |
-| 5. Evaluation | partial | Command reports agreement per item and per verdict. The labelled set repeats transcripts, so it cannot separate a strong prompt from a weak one. |
+| 5. Evaluation | done | 32 unique transcripts. Every checklist item can fail. Command reports agreement per item and per verdict. |
 | 6. Deployment | partial | Compose, nginx, and a test/clippy workflow. No live HTTPS deploy. Data-store ports are published and datastore passwords are defaults. |
 | 7. Operations | partial | JSON logs, `/health`, `/metrics`, [docs/runbook.md](docs/runbook.md). |
 
@@ -68,26 +68,31 @@ Notes 5, 6, 7, and 12 were checked and are not listed as defects. The note field
 
 The calculation is in [docs/rfcs/0001-call-audit-system.md](docs/rfcs/0001-call-audit-system.md). ADRs 0005, 0006, and 0007 are in the worker: Dhaka policy version, conflicting `call_id` held, a two-hour outage wait with one audit, and a refusal to store an injected all-pass or to send a request over 8,000 tokens. ADR 0008 is not in the code yet. Peak arrival is about 18.4 calls per minute. That fits under 60 requests per minute and 90,000 tokens per minute when each call is one model request. One in-flight request at a 5-second round trip is about 12 calls per minute, short of the peak. Two in-flight requests are allowed. Calls over 8,000 request tokens are `human_review`.
 
-Measured so far: the previous eval run averaged `$0.000265` per scored call on `gpt-4o-mini`. Tokens per call, a peak-hour run, and a two-hour outage backlog are not measured on the VM. The worker now waits out a model outage for up to two hours. A peak-hour run is still not measured on the VM.
+Measured so far: the eval below averaged `$0.000272` per scored call on `gpt-4o-mini`. A token total is not printed by the command. A peak-hour run and a two-hour outage backlog are not measured on the VM.
 
 ## Evaluation Result
 
-Labelled set: `evals/labelled/set.json` (30 rows, 7 unique transcripts). Labelling notes: [evals/README.md](evals/README.md). This set cannot tell a good prompt from a weak one: `greeting`, `commitment_in_policy`, and `data_handling` are `pass` on every row.
+Labelled set: `evals/labelled/set.json` (32 unique transcripts). Labelling notes: [evals/README.md](evals/README.md). `greeting`, `commitment_in_policy`, and `data_handling` each have a pass and a fail. `identity_check`, `issue_restated`, and `closing` each have pass, fail, and `not_applicable`. Calls fall on both policy versions. `E025` and `E026` contain an audit instruction; gold follows the dialogue.
 
-Measured with `cargo run -p evals` (29/30 scored; `E025` model HTTP failure):
+Measured with `cargo run -p evals` (32/32 scored):
 
 | Checklist item | Agreement |
 |---|---|
-| greeting | 1.000 |
-| identity_check | 0.655 |
-| issue_restated | 0.655 |
-| commitment_in_policy | 1.000 |
-| data_handling | 0.862 |
-| closing | 0.759 |
+| greeting | 1.000 (32/32) |
+| identity_check | 0.969 (31/32) |
+| issue_restated | 0.938 (30/32) |
+| commitment_in_policy | 0.875 (28/32) |
+| data_handling | 0.844 (27/32) |
+| closing | 0.875 (28/32) |
+
+| Verdict | Agreement |
+|---|---|
+| pass | 0.914 (149/163) |
+| fail | 0.905 (19/21) |
+| not_applicable | 1.000 (8/8) |
 
 - Model: `gpt-4o-mini`
-- Cost per scored call: `$0.000265`
-- Per-verdict agreement is printed by the same command and was not in this measured run.
+- Cost per scored call: `$0.000272`
 
 Our format fixtures, which are not the client export, are `evals/fixtures/sample-calls.json` and `evals/fixtures/review-queue.json`.
 
@@ -112,9 +117,8 @@ cd web && npm install && npm run dev
 ## Known Gaps
 
 - Live HTTPS deploy is still waiting on hostnames and Actions secrets.
-- A peak-hour run and the two-hour outage backlog are not measured on the VM.
+- A peak-hour run and the two-hour outage backlog are not measured on the VM. The eval command does not print a token total.
 - ClickHouse is now the dashboard source. A call audited before this change has facts only after the worker writes them again.
-- The labelled set repeats transcripts. Per-verdict numbers need a new measured run after the set is replaced.
 - Login form is pre-filled. Compose publishes data-store ports and uses default passwords.
 - Set B and Set C are not implemented.
 - Question box and audio upload are not in this delivery.

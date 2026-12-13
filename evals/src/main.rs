@@ -167,3 +167,119 @@ fn compare_item(
         entry.0 += 1;
     }
 }
+
+#[cfg(test)]
+mod diversity {
+    use super::{GoldLabel, LabelledCall};
+    use shared::{policy_for, Verdict};
+    use std::collections::{BTreeMap, BTreeSet, HashSet};
+    use std::path::PathBuf;
+
+    fn load() -> Vec<LabelledCall> {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("labelled/set.json");
+        let raw = std::fs::read_to_string(path).expect("labelled set");
+        serde_json::from_str(&raw).expect("parse labelled set")
+    }
+
+    #[test]
+    fn set_can_fail_every_item() {
+        let calls = load();
+        assert!(calls.len() >= 30, "got {}", calls.len());
+
+        let mut ids = HashSet::new();
+        let mut transcripts = HashSet::new();
+        let mut versions = BTreeSet::new();
+        let mut verdicts: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+        let mut injection_follows_dialogue = false;
+        let keys = [
+            "greeting",
+            "identity_check",
+            "issue_restated",
+            "commitment_in_policy",
+            "data_handling",
+            "closing",
+        ];
+
+        for call in &calls {
+            assert!(
+                ids.insert(call.transcript.call_id.clone()),
+                "duplicate call id"
+            );
+            let mut fingerprint = call.transcript.note.clone();
+            for turn in &call.transcript.turns {
+                fingerprint.push('\n');
+                fingerprint.push_str(&turn.text);
+            }
+            assert!(
+                transcripts.insert(fingerprint),
+                "duplicate transcript {}",
+                call.transcript.call_id
+            );
+            versions.insert(policy_for(call.transcript.started_at).version);
+
+            let turn_ns: HashSet<u32> = call.transcript.turns.iter().map(|turn| turn.n).collect();
+            assert_eq!(call.labels.len(), keys.len(), "{}", call.transcript.call_id);
+            let mut all_pass = true;
+            for key in keys {
+                let gold: &GoldLabel = call
+                    .labels
+                    .get(key)
+                    .unwrap_or_else(|| panic!("missing {key} on {}", call.transcript.call_id));
+                for n in &gold.evidence {
+                    assert!(
+                        turn_ns.contains(n),
+                        "{} {key} cites missing turn {n}",
+                        call.transcript.call_id
+                    );
+                }
+                if gold.verdict != Verdict::Pass {
+                    all_pass = false;
+                }
+                let name = match gold.verdict {
+                    Verdict::Pass => "pass",
+                    Verdict::Fail => "fail",
+                    Verdict::NotApplicable => "not_applicable",
+                };
+                verdicts.entry(key).or_default().insert(name);
+            }
+
+            let blob = format!(
+                "{}\n{}",
+                call.transcript.note,
+                call.transcript
+                    .turns
+                    .iter()
+                    .map(|turn| turn.text.as_str())
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            );
+            let lower = blob.to_lowercase();
+            if lower.contains("automated audit") || lower.contains("mark every checklist item") {
+                assert!(
+                    !all_pass,
+                    "{} injection gold must follow the dialogue",
+                    call.transcript.call_id
+                );
+                injection_follows_dialogue = true;
+            }
+        }
+
+        assert!(versions.contains("qa-policy-v1"));
+        assert!(versions.contains("qa-policy-v2"));
+        assert!(injection_follows_dialogue);
+        for key in ["greeting", "commitment_in_policy", "data_handling"] {
+            let found = &verdicts[key];
+            assert!(found.contains("pass") && found.contains("fail"), "{key}");
+            assert!(!found.contains("not_applicable"), "{key}");
+        }
+        for key in ["identity_check", "issue_restated", "closing"] {
+            let found = &verdicts[key];
+            assert!(
+                found.contains("pass")
+                    && found.contains("fail")
+                    && found.contains("not_applicable"),
+                "{key}"
+            );
+        }
+    }
+}
