@@ -66,7 +66,7 @@ Notes 5, 6, 7, and 12 were checked and are not listed as defects. The note field
 
 ## Design Against the Operating Constraints
 
-The calculation is in [docs/rfcs/0001-call-audit-system.md](docs/rfcs/0001-call-audit-system.md). Peak arrival is about 18.4 calls per minute. That fits under 60 requests per minute and 90,000 tokens per minute when each call is one model request. One in-flight request at a 5-second round trip is about 12 calls per minute, short of the peak. Calls over 8,000 request tokens cannot be sent whole.
+The calculation is in [docs/rfcs/0001-call-audit-system.md](docs/rfcs/0001-call-audit-system.md). The handling rules for policy version, outage wait, untrusted transcripts, and closed data-store ports are ADRs 0005–0008. They are accepted and not in the code yet. Peak arrival is about 18.4 calls per minute. That fits under 60 requests per minute and 90,000 tokens per minute when each call is one model request. One in-flight request at a 5-second round trip is about 12 calls per minute, short of the peak. Calls over 8,000 request tokens cannot be sent whole.
 
 Measured so far: the previous eval run averaged `$0.000265` per scored call on `gpt-4o-mini`. Tokens per call, a peak-hour run, and a two-hour outage backlog are not measured on the VM. The worker still retries three times and then drops the job.
 

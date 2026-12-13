@@ -21,3 +21,4 @@ Use **RabbitMQ** with a single `audit.jobs` queue. Message body is `{ "call_id":
 
 - Compose includes a RabbitMQ service; ops must monitor the queue depth (runbook).
 - Slightly more infra than Redis Streams, but ack semantics are simpler for a zero-Rust solo MVP.
+- ADR 0006 revises the ack rule for a model outage. The worker saves `pending` and `next_attempt_at`, acks, and a later tick publishes the call again. A call that already has an audit is not scored again.
