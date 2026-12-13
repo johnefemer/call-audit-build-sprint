@@ -5,5 +5,5 @@
 - Ops: `/health`, `/metrics`, structured JSON logs, `docs/runbook.md`.
 - Eval: 30 labelled calls; latest agreement table in README (`gpt-4o-mini`).
 - Ingest holds bad records; review queue shows `held` and `human_review`. Audits are append-only with policy/prompt versions. Business days are Asia/Dhaka.
-- Out of MVP: Bangla/Q&A/audio; live host wiring pending access; ClickHouse is written, not read; long model outages are not requeued for two hours.
+- Out of MVP: Bangla/Q&A/audio; live host wiring pending access. The dashboard reads ClickHouse facts. A model outage leaves the call pending for up to two hours.
 - Local entrypoints: `infra/docker-compose.yml`, `web/` Vite app, `cargo run -p evals`.

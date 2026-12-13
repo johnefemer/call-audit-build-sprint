@@ -32,4 +32,4 @@ The worker keeps at most two model calls in flight so a 5-second round trip can 
 
 - ADR 0001 still chooses RabbitMQ. Its ack rule does not apply to an outage: the outage path acks after saving `pending` and `next_attempt_at`.
 - A crash after the model returns, and before the audit row is committed, can call the model again. It cannot insert a second audit once one row exists.
-- This decision is not in the worker yet.
+- Implemented in the worker. The HTTP client times out. An outage leaves the call `pending` until two hours have passed. A call that already has an audit is not scored again.

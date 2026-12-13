@@ -3627,6 +3627,7 @@ dependencies = [
  "serde_json",
  "shared",
  "sqlx",
+ "thiserror",
  "tokio",
  "tracing",
  "tracing-subscriber",

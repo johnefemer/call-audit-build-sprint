@@ -1,8 +1,12 @@
 use anyhow::Context;
 use futures_util::StreamExt;
-use lapin::{options::*, types::FieldTable, Connection, ConnectionProperties, Consumer};
+use lapin::options::{
+    BasicAckOptions, BasicConsumeOptions, BasicPublishOptions, QueueDeclareOptions,
+};
+use lapin::{types::FieldTable, BasicProperties, Connection, ConnectionProperties, Consumer};
 use shared::AuditJob;
 use sqlx::postgres::PgPoolOptions;
+use std::time::Duration;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 use worker::{audit, clickhouse};
 
@@ -40,6 +44,10 @@ async fn main() -> anyhow::Result<()> {
             FieldTable::default(),
         )
         .await?;
+    channel
+        .basic_qos(2, lapin::options::BasicQosOptions::default())
+        .await
+        .context("prefetch")?;
 
     let mut consumer: Consumer = channel
         .basic_consume(
@@ -50,41 +58,78 @@ async fn main() -> anyhow::Result<()> {
         )
         .await?;
 
-    tracing::info!(queue = %audit_queue, "worker consuming");
+    tracing::info!(queue = %audit_queue, prefetch = 2, "worker consuming");
 
-    while let Some(delivery) = consumer.next().await {
-        let delivery = delivery.context("consumer")?;
-        let job: AuditJob = match serde_json::from_slice(&delivery.data) {
-            Ok(j) => j,
-            Err(err) => {
-                tracing::error!(%err, "invalid job payload");
-                delivery
-                    .ack(BasicAckOptions::default())
-                    .await
-                    .context("ack bad job")?;
-                continue;
-            }
-        };
+    let mut tick = tokio::time::interval(Duration::from_secs(15));
+    tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
 
-        match audit::process_call(&db, &job.call_id).await {
-            Ok(()) => {
-                delivery.ack(BasicAckOptions::default()).await?;
+    loop {
+        tokio::select! {
+            _ = tick.tick() => {
+                if let Err(err) = republish_due(&db, &channel, &audit_queue).await {
+                    tracing::error!(error = %err, "republish due calls");
+                }
             }
-            Err(err) => {
-                tracing::error!(call_id = %job.call_id, error = %err, "audit failed");
-                let _ = sqlx::query("UPDATE calls SET status = 'failed' WHERE call_id = $1")
+            next = consumer.next() => {
+                let Some(delivery) = next else { break };
+                let delivery = delivery.context("consumer")?;
+                let job: AuditJob = match serde_json::from_slice(&delivery.data) {
+                    Ok(job) => job,
+                    Err(err) => {
+                        tracing::error!(%err, "invalid job payload");
+                        delivery.ack(BasicAckOptions::default()).await.context("ack bad job")?;
+                        continue;
+                    }
+                };
+                if let Err(err) = audit::process_call(&db, &job.call_id).await {
+                    tracing::error!(call_id = %job.call_id, error = %err, "audit could not be recorded");
+                    let recovered = sqlx::query(
+                        r#"
+                        UPDATE calls
+                        SET status = 'pending', next_attempt_at = NOW(), processing_started_at = NULL
+                        WHERE call_id = $1 AND status = 'processing'
+                        "#,
+                    )
                     .bind(&job.call_id)
                     .execute(&db)
                     .await;
-                delivery
-                    .nack(BasicNackOptions {
-                        requeue: false,
-                        ..Default::default()
-                    })
-                    .await?;
+                    if recovered.is_err() {
+                        delivery
+                            .nack(lapin::options::BasicNackOptions {
+                                requeue: true,
+                                ..Default::default()
+                            })
+                            .await
+                            .context("nack job")?;
+                        continue;
+                    }
+                }
+                delivery.ack(BasicAckOptions::default()).await.context("ack job")?;
             }
         }
     }
 
+    Ok(())
+}
+
+async fn republish_due(
+    db: &sqlx::PgPool,
+    channel: &lapin::Channel,
+    queue: &str,
+) -> anyhow::Result<()> {
+    audit::reclaim_stale_processing(db).await?;
+    for call_id in audit::due_call_ids(db).await? {
+        let payload = serde_json::to_vec(&AuditJob { call_id })?;
+        channel
+            .basic_publish(
+                "",
+                queue,
+                BasicPublishOptions::default(),
+                &payload,
+                BasicProperties::default().with_delivery_mode(2),
+            )
+            .await?
+            .await?;
+    }
     Ok(())
 }

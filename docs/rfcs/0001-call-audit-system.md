@@ -3,7 +3,7 @@
 - Status: accepted
 - Authors: yousuf-001
 - Date: 2026-03-10
-- Revised: 2026-12-14 (policy version, outage wait, untrusted transcripts, closed data-store ports). Decisions: ADRs 0005–0008. Those four are accepted and not yet in the code.
+- Revised: 2026-12-14 (policy version, outage wait, untrusted transcripts, closed data-store ports). Decisions: ADRs 0005–0008. ADRs 0005 and 0006 are in the code. ADRs 0007 and 0008 are accepted and not in the code yet.
 
 ## Problem
 
@@ -40,7 +40,7 @@ Tarango Net supervisors only sample a few customer-care calls. The system must a
 ### Data model (Postgres)
 
 - `users(id, username, password_hash, role, agent_id)`
-- `calls(call_id PK, agent_id, agent_name, customer_id, started_at, language, note, transcript jsonb, status, hold_reason, review_reason, attempt_count, first_outage_at, next_attempt_at, created_at)`
+- `calls(call_id PK, agent_id, agent_name, customer_id, started_at, language, note, transcript jsonb, status, hold_reason, review_reason, attempt_count, first_outage_at, next_attempt_at, processing_started_at, created_at)`
 - `audits(id, call_id FK, result jsonb, model, latency_ms, cost_usd, policy_version, prompt_version, tokens, created_at)` — append-only; a re-audit keeps earlier rows. The worker does not insert a second row for one waiting job.
 
 ### API surface
@@ -94,8 +94,8 @@ Operating point from the task figures: 9,000 calls/day, 1,100 in the peak hour, 
 - Peak arrival is 1,100 / 60 ≈ **18.4 calls per minute**. That is under the 60 request/minute cap when each call is one model request. A repair pass on a fraction of calls still fits if fewer than about two thirds of calls are repaired (18.4 × 2 = 36.8 requests/minute).
 - Token rate at the average budget: 18.4 × 3,000 ≈ **55,000 tokens/minute**, under the 90,000 cap.
 - A single request is capped at 8,000 tokens. Calls above that (about 1 in 100, and any call above 9,000 tokens) cannot be sent whole. Those are a human-review case, not a silent pass.
-- Latency: 1,100 calls must finish inside a rolling 10 minutes only if service rate stays ahead of arrival. At a 5 second model round trip, one in-flight request completes 12 calls/minute, which is short of 18.4. Two in-flight requests cover the peak (24/minute) and stay under 60 requests/minute. ADR 0006 sets that limit. The worker does not do this yet.
-- A two-hour model outage: uploads still insert. ADR 0006 keeps the call `pending` with backoff and writes no audit until the model succeeds once. The worker still uses three in-process tries and then `failed`.
+- Latency: 1,100 calls must finish inside a rolling 10 minutes only if service rate stays ahead of arrival. At a 5 second model round trip, one in-flight request completes 12 calls/minute, which is short of 18.4. Two in-flight requests cover the peak (24/minute) and stay under 60 requests/minute. The worker prefetch is 2.
+- A two-hour model outage: uploads still insert. The worker keeps the call `pending` with backoff and writes no audit until the model succeeds once (ADR 0006). At most two model calls are in flight.
 - One 4 vCPU / 8 GB VM runs Postgres, ClickHouse, RabbitMQ, API, worker, and nginx. The web app is on Cloudflare Pages, off the VM.
 
 Measured cost is in the README evaluation report. A peak-hour load test on the VM has not been run.
