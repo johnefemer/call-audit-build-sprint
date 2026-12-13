@@ -4,6 +4,7 @@ use shared::{validate_audit, AuditResult, Transcript};
 use sqlx::PgPool;
 use sqlx::Row;
 
+use crate::guard::{self, ModelPayload};
 use crate::model::ModelError;
 use crate::retry::{decide_outage, OutageDecision};
 use crate::{clickhouse, model};
@@ -14,21 +15,35 @@ pub const PROMPT_VERSION: &str = "system-v2";
 pub async fn score_only(
     transcript: &Transcript,
 ) -> anyhow::Result<(AuditResult, u64, f64, String)> {
-    let first = model::score_transcript(transcript).await?;
-    match validate_audit(transcript, &first.audit) {
-        Ok(()) => Ok((first.audit, first.latency_ms, first.cost_usd, first.model)),
+    let payload = match guard::model_payload(transcript) {
+        ModelPayload::OverLimit => {
+            anyhow::bail!("call exceeds the 8000 token request limit")
+        }
+        ModelPayload::Ready(payload) => payload,
+    };
+    let first = model::score_transcript(&payload).await?;
+    let (audit, latency_ms, cost_usd, model_name) = match validate_audit(transcript, &first.audit) {
+        Ok(()) => (first.audit, first.latency_ms, first.cost_usd, first.model),
         Err(err) => {
-            let repaired = model::repair_audit(transcript, &first.raw, &err.to_string()).await?;
+            if guard::repair_exceeds_limit(&payload, &first.raw, &err.to_string()) {
+                anyhow::bail!("call exceeds the 8000 token request limit");
+            }
+            let repaired = model::repair_audit(&payload, &first.raw, &err.to_string()).await?;
             validate_audit(transcript, &repaired.audit)
                 .map_err(|e| anyhow::anyhow!("invalid after repair: {e}"))?;
-            Ok((
+            (
                 repaired.audit,
                 first.latency_ms + repaired.latency_ms,
                 first.cost_usd + repaired.cost_usd,
                 repaired.model,
-            ))
+            )
         }
+    };
+    let audit = guard::redact_audit(&audit);
+    if guard::injected_all_pass(transcript, &audit) {
+        anyhow::bail!("transcript instructs the auditor and every item was marked pass");
     }
+    Ok((audit, latency_ms, cost_usd, model_name))
 }
 
 struct Claim {
@@ -55,63 +70,72 @@ pub async fn process_call(db: &PgPool, call_id: &str) -> anyhow::Result<()> {
     let transcript: Transcript =
         serde_json::from_value(transcript_json).context("decode transcript")?;
 
-    let outcome = match model::score_transcript(&transcript).await {
+    let payload = match guard::model_payload(&transcript) {
+        ModelPayload::OverLimit => {
+            mark_human_review(db, call_id, "call exceeds the 8000 token request limit").await?;
+            return Ok(());
+        }
+        ModelPayload::Ready(payload) => payload,
+    };
+
+    let outcome = match model::score_transcript(&payload).await {
         Ok(first) => match validate_audit(&transcript, &first.audit) {
             Ok(()) => first,
             Err(err) => {
                 tracing::warn!(call_id, error = %err, "schema validation failed; repairing");
-                match model::repair_audit(&transcript, &first.raw, &err.to_string()).await {
-                    Ok(repaired) => match validate_audit(&transcript, &repaired.audit) {
-                        Ok(()) => model::ModelOutcome {
-                            latency_ms: first.latency_ms + repaired.latency_ms,
-                            cost_usd: first.cost_usd + repaired.cost_usd,
-                            prompt_tokens: first.prompt_tokens + repaired.prompt_tokens,
-                            completion_tokens: first.completion_tokens + repaired.completion_tokens,
-                            ..repaired
-                        },
-                        Err(err2) => {
-                            mark_human_review(
-                                db,
-                                call_id,
-                                &format!("schema invalid after repair: {err2}"),
-                            )
-                            .await?;
-                            return Ok(());
-                        }
-                    },
-                    Err(err) => {
-                        return finish_model_error(db, call_id, &claim, err).await;
-                    }
+                match repair_once(
+                    db,
+                    call_id,
+                    &claim,
+                    &payload,
+                    &transcript,
+                    PriorAttempt::from_outcome(&first),
+                    &err.to_string(),
+                )
+                .await?
+                {
+                    Some(repaired) => repaired,
+                    None => return Ok(()),
                 }
             }
         },
         Err(ModelError::InvalidOutput(reason)) => {
-            tracing::warn!(call_id, %reason, "model output invalid; repairing");
-            match model::repair_audit(&transcript, "", &reason).await {
-                Ok(repaired) => match validate_audit(&transcript, &repaired.audit) {
-                    Ok(()) => repaired,
-                    Err(err2) => {
-                        mark_human_review(
-                            db,
-                            call_id,
-                            &format!("schema invalid after repair: {err2}"),
-                        )
-                        .await?;
-                        return Ok(());
-                    }
-                },
-                Err(err) => return finish_model_error(db, call_id, &claim, err).await,
+            tracing::warn!(call_id, "model output invalid; repairing");
+            match repair_once(
+                db,
+                call_id,
+                &claim,
+                &payload,
+                &transcript,
+                PriorAttempt::empty(),
+                &reason,
+            )
+            .await?
+            {
+                Some(repaired) => repaired,
+                None => return Ok(()),
             }
         }
         Err(err) => return finish_model_error(db, call_id, &claim, err).await,
     };
+
+    let audit = guard::redact_audit(&outcome.audit);
+    if guard::injected_all_pass(&transcript, &audit) {
+        mark_human_review(
+            db,
+            call_id,
+            "transcript instructs the auditor and every item was marked pass",
+        )
+        .await?;
+        return Ok(());
+    }
 
     persist_success(
         db,
         call_id,
         &transcript,
         &StoredAudit {
-            audit: &outcome.audit,
+            audit: &audit,
             model: &outcome.model,
             latency_ms: outcome.latency_ms,
             cost_usd: outcome.cost_usd,
@@ -121,6 +145,71 @@ pub async fn process_call(db: &PgPool, call_id: &str) -> anyhow::Result<()> {
     )
     .await?;
     Ok(())
+}
+
+struct PriorAttempt<'a> {
+    raw: &'a str,
+    latency_ms: u64,
+    cost_usd: f64,
+    prompt_tokens: u64,
+    completion_tokens: u64,
+}
+
+impl<'a> PriorAttempt<'a> {
+    fn from_outcome(outcome: &'a model::ModelOutcome) -> Self {
+        Self {
+            raw: &outcome.raw,
+            latency_ms: outcome.latency_ms,
+            cost_usd: outcome.cost_usd,
+            prompt_tokens: outcome.prompt_tokens,
+            completion_tokens: outcome.completion_tokens,
+        }
+    }
+
+    fn empty() -> Self {
+        Self {
+            raw: "",
+            latency_ms: 0,
+            cost_usd: 0.0,
+            prompt_tokens: 0,
+            completion_tokens: 0,
+        }
+    }
+}
+
+async fn repair_once(
+    db: &PgPool,
+    call_id: &str,
+    claim: &Claim,
+    payload: &Transcript,
+    transcript: &Transcript,
+    prior: PriorAttempt<'_>,
+    error: &str,
+) -> anyhow::Result<Option<model::ModelOutcome>> {
+    if guard::repair_exceeds_limit(payload, prior.raw, error) {
+        mark_human_review(db, call_id, "call exceeds the 8000 token request limit").await?;
+        return Ok(None);
+    }
+    match model::repair_audit(payload, prior.raw, error).await {
+        Ok(repaired) => match validate_audit(transcript, &repaired.audit) {
+            Ok(()) => Ok(Some(model::ModelOutcome {
+                latency_ms: prior.latency_ms + repaired.latency_ms,
+                cost_usd: prior.cost_usd + repaired.cost_usd,
+                prompt_tokens: prior.prompt_tokens + repaired.prompt_tokens,
+                completion_tokens: prior.completion_tokens + repaired.completion_tokens,
+                ..repaired
+            })),
+            Err(err2) => {
+                mark_human_review(db, call_id, &format!("schema invalid after repair: {err2}"))
+                    .await?;
+                Ok(None)
+            }
+        },
+        Err(err) => {
+            finish_model_error(db, call_id, claim, err).await?;
+            Ok(None)
+        }
+    }
 }
 
 async fn claim_call(db: &PgPool, call_id: &str) -> anyhow::Result<Option<Claim>> {
@@ -177,6 +266,7 @@ async fn schedule_outage(
     let now = Utc::now();
     let first = claim.first_outage_at.unwrap_or(now);
     let decision = decide_outage(first, now, claim.attempt_count);
+    let reason = guard::redact_text(reason);
     let reason: String = reason.chars().take(500).collect();
     match decision {
         OutageDecision::GiveUp => {
@@ -268,6 +358,7 @@ pub async fn due_call_ids(db: &PgPool) -> anyhow::Result<Vec<String>> {
 }
 
 async fn mark_human_review(db: &PgPool, call_id: &str, reason: &str) -> anyhow::Result<()> {
+    let reason = guard::redact_text(reason);
     let reason: String = reason.chars().take(500).collect();
     sqlx::query(
         r#"

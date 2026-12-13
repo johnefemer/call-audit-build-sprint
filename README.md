@@ -73,6 +73,7 @@ Measured run: **29/30** calls scored (`E025` failed on a transient model HTTP er
 - Dashboard pass rates are read from ClickHouse facts (call id, agent id, Dhaka day, item, verdict). Postgres remains the system of record.
 - Call score is passes / applicable items, which matches the restored policy. Client note 15 (passes / six) is not used.
 - A model timeout, connection failure, 408, 429, or 5xx leaves the call `pending` with backoff for up to two hours, then `failed`. No audit row is written until one success. Other model 4xx responses go to `human_review`.
+- Transcript text is data. An instruction to pass every item is still scored, and an all-pass result of that call is `human_review`. Card numbers, PINs, and national-id numbers are removed before the model call and from stored reasons. The original transcript stays in Postgres. A request over 8,000 tokens is `human_review` and is not truncated.
 - One worker is below the peak-hour design rate in the RFC (about 18 calls/minute). No VM load test yet.
 - Per-verdict agreement is implemented in `evals` and still needs a fresh measured run in this README.
 - Eval agreement is weaker on `identity_check` / `issue_restated`.

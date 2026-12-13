@@ -28,6 +28,7 @@ Branch code: `yousuf-001`
 | Dec 14 | Design before code | Record the four review decisions before changing the worker | ADRs 0005–0008 and an RFC revision | Accepted Dhaka policy version, a two-hour pending retry with one audit, human review for an injected all-pass and for calls over 8,000 tokens, and a production Compose file that publishes only nginx. Rejected porting the prototype and rejected nack-with-immediate-requeue. Noted that none of this is in the code yet. |
 | Dec 14 | Policy version and ingest | Implement ADR 0005 and read analytics from ClickHouse | Dhaka policy on the prompt, `customer_id` and `note` kept as data, conflicting `call_id` held, dashboard queries limited to fact columns | Rejected scoring the short `C009` and rejected putting the note into the instruction. Did not add the timeout, injection detector, or port changes in this step. |
 | Dec 14 | Model outage | ADR 0006: timeout and a two-hour wait without a second audit | Client timeout, pending backoff, prefetch of two, stale processing reclaim | Rejected three in-process retries and rejected nack-without-requeue. A 503 does not store an audit. A later 200 stores one. A call that already has an audit is not claimed. |
+| Dec 14 | Untrusted transcript | ADR 0007: injection, redaction, and the 8,000 token cap | Override detection, all-pass held for review, card/PIN/national-id removal, length check before the model call | Rejected truncating to 20 turns and rejected a default pass. A call the length of `C020` is still scored. The original transcript stays in Postgres. |
 
 ## Wrong or Unsafe Output
 
@@ -35,6 +36,7 @@ Branch code: `yousuf-001`
 |---|---|
 | Tendency to put demo passwords or VM addresses in docs | Public-repo rules + review; only `.env.example` placeholders |
 | Invalid / messy audit JSON from model | Schema validation + one repair attempt; else `human_review` |
+| Injected all-pass, or a card number, PIN, or national id in the model payload | Override check refuses an all-pass; redaction runs before the model call and before a reason is stored |
 
 ## Checks on Generated Code
 

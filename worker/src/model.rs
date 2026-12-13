@@ -107,7 +107,30 @@ fn system_content(transcript: &Transcript) -> String {
     audit_system_prompt(shared::policy_for(transcript.started_at).visit_hours)
 }
 
+pub fn scoring_user_message(transcript: &Transcript) -> Result<String, ModelError> {
+    let json = serde_json::to_string_pretty(transcript)
+        .map_err(|err| ModelError::Rejected(err.to_string()))?;
+    Ok(format!(
+        "Transcript JSON:\n{json}\n\nReturn JSON object with keys greeting, identity_check, issue_restated, commitment_in_policy, data_handling, closing. Each value must be {{verdict, evidence, reason}}."
+    ))
+}
+
+pub fn repair_user_message(
+    transcript: &Transcript,
+    previous: &str,
+    error: &str,
+) -> Result<String, ModelError> {
+    let previous = crate::guard::redact_text(previous);
+    let error = crate::guard::redact_text(error);
+    let json =
+        serde_json::to_string(transcript).map_err(|err| ModelError::Rejected(err.to_string()))?;
+    Ok(format!(
+        "Fix this audit JSON so it passes validation.\nValidation error: {error}\nTranscript: {json}\nPrevious JSON: {previous}"
+    ))
+}
+
 pub async fn score_transcript(transcript: &Transcript) -> Result<ModelOutcome, ModelError> {
+    let transcript = crate::guard::redact_transcript(transcript);
     let api_key = std::env::var("MODEL_API_KEY")
         .map_err(|_| ModelError::Rejected("MODEL_API_KEY missing".into()))?;
     let base = std::env::var("MODEL_BASE_URL")
@@ -115,16 +138,13 @@ pub async fn score_transcript(transcript: &Transcript) -> Result<ModelOutcome, M
         .trim_end_matches('/')
         .to_string();
     let model = std::env::var("MODEL_NAME").unwrap_or_else(|_| "gpt-4o-mini".into());
-    let user = format!(
-        "Transcript JSON:\n{}\n\nReturn JSON object with keys greeting, identity_check, issue_restated, commitment_in_policy, data_handling, closing. Each value must be {{verdict, evidence, reason}}.",
-        serde_json::to_string_pretty(transcript).map_err(|err| ModelError::Rejected(err.to_string()))?
-    );
+    let user = scoring_user_message(&transcript)?;
     score_with(
         &model_http_client(),
         &base,
         &api_key,
         &model,
-        transcript,
+        &transcript,
         &user,
     )
     .await
@@ -169,10 +189,8 @@ pub async fn repair_audit(
         .trim_end_matches('/')
         .to_string();
     let model = std::env::var("MODEL_NAME").unwrap_or_else(|_| "gpt-4o-mini".into());
-    let user = format!(
-        "Fix this audit JSON so it passes validation.\nValidation error: {error}\nTranscript: {}\nPrevious JSON: {previous}",
-        serde_json::to_string(transcript).map_err(|err| ModelError::Rejected(err.to_string()))?
-    );
+    let transcript = crate::guard::redact_transcript(transcript);
+    let user = repair_user_message(&transcript, previous, error)?;
     chat(
         &model_http_client(),
         &base,
@@ -181,7 +199,7 @@ pub async fn repair_audit(
         vec![
             ChatMessage {
                 role: "system",
-                content: system_content(transcript),
+                content: system_content(&transcript),
             },
             ChatMessage {
                 role: "user",

@@ -3,7 +3,7 @@
 - Status: accepted
 - Authors: yousuf-001
 - Date: 2026-03-10
-- Revised: 2026-12-14 (policy version, outage wait, untrusted transcripts, closed data-store ports). Decisions: ADRs 0005–0008. ADRs 0005 and 0006 are in the code. ADRs 0007 and 0008 are accepted and not in the code yet.
+- Revised: 2026-12-14 (policy version, outage wait, untrusted transcripts, closed data-store ports). Decisions: ADRs 0005–0008. ADRs 0005, 0006, and 0007 are in the code. ADR 0008 is accepted and not in the code yet.
 
 ## Problem
 

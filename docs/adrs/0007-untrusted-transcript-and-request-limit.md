@@ -28,4 +28,4 @@ Before the model call, and before a reason is stored, redact card numbers, card 
 
 - A genuinely all-pass call that also contains an override phrase goes to review. That is the safe bias.
 - The prototype is not ported. Its default pass, its 20-turn cut, and its hard-coded key stay out of the worker.
-- This decision is not in the worker yet.
+- Implemented in the worker. An override is still sent. An all-pass result of that call is `human_review`. A request over 8,000 tokens is `human_review` and is not sent. Card numbers, PINs, and national-id numbers are removed from the model payload and from stored reasons. The original transcript stays in Postgres.
