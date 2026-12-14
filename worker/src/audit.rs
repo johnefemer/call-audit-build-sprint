@@ -4,6 +4,7 @@ use shared::{
 };
 
 pub const PROMPT_VERSION: &str = "2";
+pub const MODEL_MAX_ATTEMPTS: u32 = 3;
 
 pub fn cost_usd(tokens_in: i64, tokens_out: i64) -> f64 {
     (tokens_in as f64 * 0.15 + tokens_out as f64 * 0.60) / 1_000_000.0
@@ -331,6 +332,11 @@ mod tests {
                 },
             ],
         }
+    }
+
+    #[test]
+    fn model_max_attempts_constant_is_three() {
+        assert_eq!(MODEL_MAX_ATTEMPTS, 3);
     }
 
     #[test]

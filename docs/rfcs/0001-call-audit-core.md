@@ -73,7 +73,7 @@ Audit worker:
 
 | Case | Handling |
 |---|---|
-| Model slow | 30 s timeout, retry with backoff, at most 2 attempts, then `needs_review` |
+| Model slow | 30 s timeout, retry with backoff, at most 3 attempts (constant `MODEL_MAX_ATTEMPTS`), then `needs_review` |
 | Model unavailable or 429 | The job stays pending in the stream and is claimed again with `XAUTOCLAIM`. Concurrency is capped. A 2 hour outage does not drop queued calls |
 | Model wrong (bad JSON, missing item, evidence for a turn that does not exist) | Schema and rule validation, one repair retry, then `needs_review` |
 | Upload repeated | Content hash gives an idempotent 200. Same `call_id` with different content gives 409 |

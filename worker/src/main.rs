@@ -3,7 +3,7 @@ mod audit;
 use std::time::Instant;
 
 use anyhow::{Context, Result};
-use audit::{build_prompt, checked, cost_usd, local_audit, MODEL_TIMEOUT_SECS, PROMPT_VERSION};
+use audit::{build_prompt, checked, cost_usd, local_audit, MODEL_MAX_ATTEMPTS, MODEL_TIMEOUT_SECS, PROMPT_VERSION};
 use shared::{policy_version_for, AuditResult, Call, AUDIT_JOBS_GROUP, AUDIT_JOBS_STREAM};
 use sqlx::postgres::PgPoolOptions;
 use sqlx::types::Json;
@@ -398,10 +398,10 @@ async fn call_model(
             break response;
         }
         let retry = status.as_u16() == 429 || status.is_server_error();
-        if !retry || attempt >= 3 {
+        if !retry || attempt >= MODEL_MAX_ATTEMPTS {
             return Err(anyhow::anyhow!("model returned {status}"));
         }
-        tokio::time::sleep(std::time::Duration::from_millis(400 * attempt)).await;
+        tokio::time::sleep(std::time::Duration::from_millis(400 * u64::from(attempt))).await;
     };
     let body: serde_json::Value = response.json().await?;
     let content = body["choices"][0]["message"]["content"]
