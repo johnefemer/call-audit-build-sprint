@@ -9,6 +9,12 @@
 
 Supervisors at Tarango Net review only a small sample of customer care calls. The system must audit every call transcript against the six-item checklist in `docs/qa-policy.md`. For each item it returns a verdict (`pass`, `fail`, `not_applicable`), the turn numbers used as evidence and a one-sentence reason. A transcript uploaded twice is audited once. A call that cannot be scored reliably is marked for human review, never guessed.
 
+## Prior review
+
+Before this design was written, the client brief and `docs/client-notes.md` were reviewed.
+Several claims were challenged and open questions were resolved.
+See [RFC 0002: Brief review](0002-brief-review.md).
+
 ## Assumptions
 
 Operating constraints used for sizing:
