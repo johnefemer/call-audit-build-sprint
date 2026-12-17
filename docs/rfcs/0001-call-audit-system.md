@@ -3,7 +3,7 @@
 - Status: accepted
 - Authors: yousuf-001
 - Date: 2026-03-10
-- Revised: 2026-12-14 (policy version, outage wait, untrusted transcripts, closed data-store ports). Decisions: ADRs 0005–0008. Those four are in the code.
+- Revised: 2026-12-14 (policy version, outage wait, untrusted transcripts, closed data-store ports). Decisions: ADRs 0005–0008. Those four are in the code. CTO summary: [docs/adrs/0000-overall-call-audit.md](../adrs/0000-overall-call-audit.md) (register of ADR 0001–0008).
 
 ## Problem
 

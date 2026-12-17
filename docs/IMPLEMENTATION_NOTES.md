@@ -9,7 +9,7 @@ Working notes for the Tarango Net Call Audit hiring assignment. Derived from `do
 | Item | Value |
 |---|---|
 | Branch code | `yousuf-001` |
-| Rust experience | **Zero** |
+| Rust experience | **Beginner** |
 | Teammate | **None (solo)** — brief assumes two engineers; clarify process with hiring contact |
 | Dev base | Localhost Docker Compose first, then provided VM + Pages + Actions |
 
@@ -30,7 +30,7 @@ Working notes for the Tarango Net Call Audit hiring assignment. Derived from `do
 
 **Solo ownership table (README):** mark all of `api/`, `worker/`, `web/`, analytics, evals, deploy, ops as owned by `yousuf-001`. Note “solo candidate per invitation” in RFC assumptions.
 
-**Zero-Rust tactics:**
+**Beginner-Rust tactics:**
 
 - Kickoff: say you have not used Rust in production.
 - One simple layout for both Rust services; shared types crate if helpful.

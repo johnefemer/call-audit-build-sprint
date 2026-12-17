@@ -32,6 +32,7 @@ Branch code: `yousuf-001`
 | Dec 14 | Eval set | Replace the repeated labelled calls | 32 unique transcripts, both policy versions, injection gold from the dialogue, diversity test | Rejected copying `data/labels.json` and rejected keeping greeting, commitment, and data-handling as pass-only. Measured 32/32 on `gpt-4o-mini` at `$0.000272` per call. |
 | Dec 14 | Production Compose | ADR 0008: close data stores and refuse example secrets | nginx TLS only on the production file, localhost binds in the dev file, empty login, deploy skipped without Actions secrets | Rejected publishing Postgres, ClickHouse, and RabbitMQ. Rejected a default password in the production file. Did not invent a hostname or commit a certificate. |
 | Dec 14 | Review verification | Test the implemented review features against the local stack | Workspace tests passed (33). Local login, role scope, duplicate ingest, conflicting `call_id`, ClickHouse analytics, and production JWT refusal all passed. | Kept the six review fixes as done. Recorded the remaining gaps in `SUBMISSION_NOTE.md`. Did not re-run the 32-call model scoring. Local test rows `LOCALTEST-HOLD` and `LOCALTEST-CONFLICT` were left in the local database only. |
+| Dec 17 | CTO summary ADR | Prepare one attachable ADR covering the full system | `docs/adrs/0000-overall-call-audit.md` with register of ADR 0001–0008 | Kept standard Context / Options / Decision / Consequences for each ADR. Linked from the RFC. Did not rewrite the individual ADR files. |
 
 ## Wrong or Unsafe Output
 
